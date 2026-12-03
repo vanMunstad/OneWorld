@@ -1,0 +1,83 @@
+# Nelis Boerderijbrein — kleine werkende ontologie (versie 0.1.0)
+# Eigen namespace: https://boerderijbrein.invalid/ont# (".invalid" = bewuste placeholder tot er
+# een duurzame namespace is gekozen). Hergebruik van standaarden ALLEEN waar de betekenis klopt:
+#   - W3C PROV-O  (http://www.w3.org/ns/prov#)  : herkomst en afleiding
+#   - W3C SOSA    (http://www.w3.org/ns/sosa/)  : sensor/meetapparaat
+# SAREF4AGRI en AGROVOC zijn NIET opgenomen: de termen konden in deze omgeving niet tegen de
+# officiële bron worden geverifieerd (zie docs/mappingregister.md). Geen verzonnen standaard-URI's.
+@prefix nb:   <https://boerderijbrein.invalid/ont#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+
+<https://boerderijbrein.invalid/ont> a owl:Ontology ;
+    rdfs:label "Nelis Boerderijbrein-ontologie"@nl ;
+    owl:versionInfo "0.1.0" .
+
+# ---- Klassen
+nb:Farm a rdfs:Class ; rdfs:label "Bedrijf"@nl .
+nb:Animal a rdfs:Class ; rdfs:label "Dier"@nl ;
+    rdfs:comment "Individueel dier met stabiele interne sleutel; identifiers en stalnummers zijn aliassen met geldigheid."@nl .
+nb:AnimalIdentifier a rdfs:Class ; rdfs:label "Identifier of alias"@nl .
+nb:AnimalGroup a rdfs:Class ; rdfs:label "Groep met expliciet doel"@nl .
+nb:Membership a rdfs:Class ; rdfs:label "Lidmaatschap in de tijd"@nl ;
+    rdfs:comment "Tijdgebonden relatie dier–groep. Een ontbrekend lidmaatschap betekent onbekend."@nl .
+nb:RationVersion a rdfs:Class ; rdfs:label "Rantsoenversie"@nl .
+nb:RationOffer a rdfs:Class ; rdfs:label "Aangeboden rantsoen aan een groep"@nl ;
+    rdfs:comment "Aanbod aan een groep; GEEN gemeten individuele voeropname."@nl .
+nb:Device a rdfs:Class ; rdfs:subClassOf sosa:Sensor ; rdfs:label "Meetapparaat of melkplaats"@nl .
+nb:Source a rdfs:Class ; rdfs:label "Gegevensbron (broninstallatie)"@nl .
+nb:Delivery a rdfs:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Ruwe aanlevering"@nl .
+nb:ObservationWindow a rdfs:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Waarnemingsvenster (afgeleid)"@nl ;
+    rdfs:comment "Samenvatting basisperiode vs. venster; de ruwe reeks blijft in PostgreSQL."@nl .
+nb:FarmEvent a rdfs:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Gebeurtenis"@nl .
+nb:Signal a rdfs:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Signaal (uitkomst van een regel)"@nl .
+nb:Task a rdfs:Class ; rdfs:label "Taak"@nl .
+nb:Outcome a rdfs:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Waargenomen uitkomst"@nl .
+nb:Protocol a rdfs:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Werkinstructie, protocol of ervaring"@nl .
+nb:User a rdfs:Class ; rdfs:subClassOf prov:Agent ; rdfs:label "Gebruiker"@nl .
+
+# ---- Relaties
+nb:onFarm a rdf:Property ; rdfs:range nb:Farm .
+nb:member a rdf:Property ; rdfs:domain nb:Membership ; rdfs:range nb:Animal .
+nb:inGroup a rdf:Property ; rdfs:domain nb:Membership ; rdfs:range nb:AnimalGroup .
+nb:offeredTo a rdf:Property ; rdfs:domain nb:RationOffer ; rdfs:range nb:AnimalGroup .
+nb:ofRation a rdf:Property ; rdfs:domain nb:RationOffer ; rdfs:range nb:RationVersion .
+nb:identifies a rdf:Property ; rdfs:domain nb:AnimalIdentifier ; rdfs:range nb:Animal .
+nb:aboutAnimal a rdf:Property ; rdfs:range nb:Animal .
+nb:usedDevice a rdf:Property ; rdfs:range nb:Device .
+nb:fromSource a rdf:Property ; rdfs:range nb:Source .
+nb:derivedFromDelivery a rdf:Property ; rdfs:subPropertyOf prov:wasDerivedFrom ; rdfs:range nb:Delivery .
+nb:hasEvidence a rdf:Property ; rdfs:subPropertyOf prov:wasDerivedFrom ; rdfs:domain nb:Signal .
+nb:concernsGroup a rdf:Property ; rdfs:range nb:AnimalGroup .
+nb:concernsAnimal a rdf:Property ; rdfs:range nb:Animal .
+nb:forSignal a rdf:Property ; rdfs:domain nb:Task ; rdfs:range nb:Signal .
+nb:assignedTo a rdf:Property ; rdfs:domain nb:Task ; rdfs:range nb:User .
+nb:ofTask a rdf:Property ; rdfs:domain nb:Outcome ; rdfs:range nb:Task .
+nb:followsProtocol a rdf:Property ; rdfs:domain nb:Task ; rdfs:range nb:Protocol .
+nb:supersededBy a rdf:Property .
+
+# ---- Tijd (eerste klas): geldigheid en moment van bekend worden
+nb:validFrom a rdf:Property ; rdfs:range xsd:dateTime ; rdfs:comment "Begin geldigheid (inclusief), UTC."@nl .
+nb:validTo a rdf:Property ; rdfs:range xsd:dateTime ; rdfs:comment "Einde geldigheid (exclusief). Afwezig = open of onbekend einde."@nl .
+nb:recordedAt a rdf:Property ; rdfs:range xsd:dateTime ; rdfs:comment "Wanneer het feit bekend werd."@nl .
+nb:eventTime a rdf:Property ; rdfs:range xsd:dateTime .
+nb:analysisDate a rdf:Property ; rdfs:range xsd:date .
+nb:receivedAt a rdf:Property ; rdfs:range xsd:dateTime .
+
+# ---- Eigenschappen
+nb:recordId a rdf:Property ; rdfs:comment "Verwijzing naar het canonieke record in PostgreSQL (tabel/id)."@nl .
+nb:code a rdf:Property . nb:version a rdf:Property . nb:label a rdf:Property .
+nb:internalKey a rdf:Property . nb:scheme a rdf:Property . nb:value a rdf:Property .
+nb:groupPurpose a rdf:Property . nb:metric a rdf:Property . nb:calcId a rdf:Property .
+nb:coverageStatus a rdf:Property ; rdfs:comment "voldoende | onvoldoende | onvergelijkbaar"@nl .
+nb:coverageReason a rdf:Property .
+nb:deviating a rdf:Property ; rdfs:range xsd:boolean ; rdfs:comment "Alleen aanwezig bij voldoende dekking; anders onbekend."@nl .
+nb:ratio a rdf:Property . nb:baselineMean a rdf:Property . nb:windowMean a rdf:Property .
+nb:eventKind a rdf:Property . nb:sha256 a rdf:Property . nb:supportStatus a rdf:Property .
+nb:ruleId a rdf:Property . nb:ruleVersion a rdf:Property . nb:status a rdf:Property . nb:urgency a rdf:Property .
+nb:protocolKind a rdf:Property ; rdfs:comment "ervaring | werkinstructie | protocol_dierenarts"@nl .
+nb:approvedBy a rdf:Property . nb:scope a rdf:Property . nb:dueDate a rdf:Property . nb:text a rdf:Property .

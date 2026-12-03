@@ -1,0 +1,13 @@
+fastapi==0.165.1
+httpx==0.29.0
+openpyxl==3.1.5
+psycopg==3.3.9
+psycopg-binary==3.3.9
+psycopg-pool==3.3.3
+pydantic==2.14.4
+pyshacl==0.40.2
+pytest==9.2.0
+python-multipart==0.0.34
+rdflib==7.6.0
+starlette==1.10.0
+uvicorn==0.38.0

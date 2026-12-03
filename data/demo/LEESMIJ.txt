@@ -1,0 +1,3 @@
+SYNTHETISCHE DEMONSTRATIEGEGEVENS — geen echte dieren, bedrijven of leveranciersexports.
+Gegenereerd met seed 20261203. Kolomnamen zijn verzonnen voor de generieke CSV/Excel-import
+en zijn GEEN veldnamen van een bestaand leverancierssysteem.

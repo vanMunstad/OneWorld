@@ -1,0 +1,6 @@
+registratie_id;groep;rantsoen;versie;omschrijving;aangeboden_vanaf;aangeboden_tot;geregistreerd_op
+R-1;NOORD;RANTSOEN-N;1;Basisrantsoen Noord (demo);2026-08-01T06:00:00+02:00;2026-11-20T10:00:00+01:00;2026-08-01T06:00:00+02:00
+R-2;NOORD;RANTSOEN-N;2;Nieuwe voerpartij snijmaïs (demo);2026-11-20T10:00:00+01:00;;2026-11-20T10:00:00+01:00
+R-3;MIDDEN;RANTSOEN-M;1;Basisrantsoen Midden (demo);2026-08-01T06:00:00+02:00;;2026-08-01T06:00:00+02:00
+R-4;ZUID;RANTSOEN-Z;1;Basisrantsoen Zuid (demo);2026-08-01T06:00:00+02:00;2026-10-21T10:00:00+02:00;2026-08-01T06:00:00+02:00
+R-5;ZUID;RANTSOEN-Z;2;Andere krachtvoerverdeling (demo);2026-10-21T10:00:00+02:00;;2026-10-21T10:00:00+02:00

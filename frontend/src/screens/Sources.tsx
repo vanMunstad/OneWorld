@@ -1,0 +1,100 @@
+import { useEffect, useState } from "react";
+import { api, fmtDateTime, type Json } from "../api";
+import { Card, ErrorBox } from "../components";
+import type { Ctx } from "../App";
+
+export function Sources({ ctx }: { ctx: Ctx }) {
+  const [d, setD] = useState<Json>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [profile, setProfile] = useState("");
+  const [result, setResult] = useState<Json>(null);
+  const [busy, setBusy] = useState(false);
+  const isOwner = ctx.me?.user.role === "eigenaar";
+  const load = () => api("/sources").then(setD).catch((e) => setErr(e.message));
+  useEffect(() => { load(); const t = setInterval(load, 4000); return () => clearInterval(t); }, []);
+  if (!d) return <><ErrorBox error={err} /><p className="muted">Laden…</p></>;
+
+  const upload = async () => {
+    if (!file) return;
+    setBusy(true); setErr(null); setResult(null);
+    const fd = new FormData();
+    fd.append("file", file);
+    if (profile) fd.append("profile_id", profile);
+    try { setResult(await api("/imports", { form: fd })); load(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  };
+
+  return (
+    <div>
+      <h2>Gegevensbronnen</h2>
+      <div className="note">Alle bronnen hieronder zijn <strong>gesimuleerd</strong> met synthetische bestanden. Er is nog geen enkele echte leverancierskoppeling.</div>
+      {isOwner && (
+        <Card title="Bestand importeren (CSV of Excel)">
+          <div className="form">
+            <input type="file" accept=".csv,.txt,.xlsx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            <label>Mappingprofiel <select value={profile} onChange={(e) => setProfile(e.target.value)}>
+              <option value="">automatisch herkennen op kolommen</option>
+              {d.profiles.map((p: Json) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
+            <button disabled={!file || busy} onClick={upload}>{busy ? "Bezig…" : "Importeren"}</button>
+          </div>
+          <ErrorBox error={err} />
+          {result && (
+            <div className="note">
+              <strong>Importverslag</strong>
+              <ul>{result.report.samenvatting.map((l: string) => <li key={l}>{l}</li>)}</ul>
+              <a href={`#/import/${result.import_run_id}`}>Volledig verslag en quarantaine →</a>
+              <p className="meta">Berekeningen en kennisgraaf worden op de achtergrond bijgewerkt.</p>
+            </div>
+          )}
+        </Card>
+      )}
+      <Card title="Verwerking en kennisgraaf">
+        <p>{d.graph.text} {d.graph.snapshot && <>Snapshot v{d.graph.snapshot.version} · {d.graph.snapshot.triple_count} triples · checkpoint opdracht {d.graph.snapshot.checkpoint_job_id} · SHACL {d.graph.snapshot.shacl_conforms ? "geldig" : "FOUTEN"} · gemaakt {fmtDateTime(d.graph.snapshot.created_at)}</>}</p>
+        {d.graph.pending_jobs > 0 && <p className="warnline">{d.graph.pending_jobs} opdracht(en) wachten: afhankelijke conclusies worden uitgesteld.</p>}
+      </Card>
+      <h3 className="section">Bronnen</h3>
+      {d.sources.map((s: Json) => (
+        <Card key={s.id} title={s.name}>
+          <p className="meta">Status: <span className={`chip st-${s.state.replace(/ /g, "-")}`}>{s.state}</span> · ondersteuning: {d.support_levels[s.support_status]}</p>
+          <p className="meta">Laatste succesvolle import {fmtDateTime(s.last_success)} · nieuwste gegevens {fmtDateTime(s.newest_data)}
+            {s.lag_hours != null && ` · achterstand ${s.lag_hours} u (verwacht ≤ ${s.expected_freshness_hours ?? "?"} u)`} · open quarantaine {s.open_quarantine}</p>
+        </Card>
+      ))}
+      <h3 className="section">Gegevensproblemen</h3>
+      <ul className="list">{d.issues.map((i: Json) => <li key={i.id} className="warnline">⚠ {i.title}<div className="meta">{i.status} · {fmtDateTime(i.created_at)}</div></li>)}</ul>
+      <h3 className="section">Imports</h3>
+      <ul className="list">{d.imports.map((r: Json) => (
+        <li key={r.id}><a href={`#/import/${r.id}`}>{r.filename}</a><div className="meta">{r.status} · {r.source_name} · {fmtDateTime(r.started_at)}</div>
+          <div className="meta">{(r.samenvatting ?? [])[1]}</div></li>))}</ul>
+      <h3 className="section">Adapters en ondersteuningsstatus</h3>
+      <table className="small">
+        <thead><tr><th>Adapter</th><th>Status</th><th>Routes (te verifiëren)</th></tr></thead>
+        <tbody>{d.adapters.map((a: Json) => (
+          <tr key={a.adapter_id}><td>{a.name}</td><td>{a.support_status}</td><td>{a.access_routes.join("; ")}<div className="meta">{a.notes}</div></td></tr>))}</tbody>
+      </table>
+    </div>
+  );
+}
+
+export function ImportDetail({ id }: { id: string }) {
+  const [r, setR] = useState<Json>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => { api(`/imports/${id}`).then(setR).catch((e) => setErr(e.message)); }, [id]);
+  if (!r) return <><ErrorBox error={err} /><p className="muted">Laden…</p></>;
+  const rep = r.report;
+  return (
+    <div>
+      <h2>Importverslag: {r.filename}</h2>
+      <p className="meta">{r.status} · profiel {r.profile_id} · {fmtDateTime(r.started_at)} · sha256 {rep.sha256?.slice(0, 12)}…</p>
+      <Card title="Samenvatting"><ul>{rep.samenvatting.map((l: string) => <li key={l}>{l}</li>)}</ul></Card>
+      {rep.correcties?.length > 0 && <Card title="Correcties (oude waarden bewaard)"><ul className="meta">{rep.correcties.map((c: string) => <li key={c}>{c}</li>)}</ul></Card>}
+      <Card title={`Quarantaine (${r.quarantine.length})`}>
+        {r.quarantine.length === 0 ? <p className="muted">Geen regels in quarantaine.</p> : (
+          <table className="small"><thead><tr><th>Regel</th><th>Reden</th><th>Inhoud</th></tr></thead>
+            <tbody>{r.quarantine.map((q: Json) => <tr key={q.row_number}><td>{q.row_number}</td><td>{q.reason}</td><td className="mono">{Object.values(q.raw).join(" ; ")}</td></tr>)}</tbody></table>
+        )}
+        <p className="meta">Regels in quarantaine zijn niet aan een dier gekoppeld. Er wordt geen dier geraden.</p>
+      </Card>
+    </div>
+  );
+}

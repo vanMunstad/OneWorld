@@ -1,0 +1,54 @@
+# SHACL-shapes: valideren modelafspraken, NIET de biologische waarheid.
+@prefix nb:   <https://boerderijbrein.invalid/ont#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+nb:AnimalShape a sh:NodeShape ; sh:targetClass nb:Animal ;
+  sh:property [ sh:path nb:internalKey ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path nb:recordId ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+nb:MembershipShape a sh:NodeShape ; sh:targetClass nb:Membership ;
+  sh:property [ sh:path nb:member ; sh:class nb:Animal ; sh:minCount 1 ; sh:maxCount 1 ;
+                sh:message "Lidmaatschap moet precies één dier hebben"@nl ] ;
+  sh:property [ sh:path nb:inGroup ; sh:class nb:AnimalGroup ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path nb:validFrom ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ;
+                sh:lessThan nb:validTo ; sh:message "validFrom ontbreekt of ligt niet vóór validTo"@nl ] ;
+  sh:property [ sh:path nb:validTo ; sh:datatype xsd:dateTime ; sh:maxCount 1 ] ;
+  sh:property [ sh:path nb:recordedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ] ;
+  sh:property [ sh:path nb:derivedFromDelivery ; sh:class nb:Delivery ; sh:minCount 1 ;
+                sh:message "Lidmaatschap zonder bronlevering"@nl ] .
+
+nb:RationOfferShape a sh:NodeShape ; sh:targetClass nb:RationOffer ;
+  sh:property [ sh:path nb:offeredTo ; sh:class nb:AnimalGroup ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path nb:ofRation ; sh:class nb:RationVersion ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path nb:validFrom ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:lessThan nb:validTo ] ;
+  sh:property [ sh:path nb:recordedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ] ;
+  sh:property [ sh:path nb:derivedFromDelivery ; sh:minCount 1 ] .
+
+nb:ObservationWindowShape a sh:NodeShape ; sh:targetClass nb:ObservationWindow ;
+  sh:property [ sh:path nb:aboutAnimal ; sh:class nb:Animal ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path nb:analysisDate ; sh:datatype xsd:date ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path nb:calcId ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path nb:coverageStatus ; sh:minCount 1 ; sh:maxCount 1 ;
+                sh:in ( "voldoende" "onvoldoende" "onvergelijkbaar" ) ] ;
+  sh:property [ sh:path nb:deviating ; sh:datatype xsd:boolean ; sh:maxCount 1 ] ;
+  sh:sparql [
+    sh:message "Afwijking vastgelegd terwijl de gegevensdekking onvoldoende is (onbekend mag geen ja/nee worden)"@nl ;
+    sh:select """PREFIX nb: <https://boerderijbrein.invalid/ont#>
+                 SELECT $this WHERE { $this nb:coverageStatus ?s ; nb:deviating ?d . FILTER (?s != "voldoende") }""" ] .
+
+nb:SignalShape a sh:NodeShape ; sh:targetClass nb:Signal ;
+  sh:property [ sh:path nb:ruleId ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path nb:ruleVersion ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path nb:status ; sh:in ( "actief" "ingetrokken" ) ; sh:minCount 1 ] ;
+  sh:property [ sh:path nb:hasEvidence ; sh:minCount 1 ; sh:message "Signaal zonder bewijs"@nl ] .
+
+nb:TaskShape a sh:NodeShape ; sh:targetClass nb:Task ;
+  sh:property [ sh:path nb:status ; sh:minCount 1 ; sh:maxCount 1 ;
+                sh:in ( "concept" "nieuw" "gezien" "toegewezen" "in_uitvoering" "afgerond" "afgewezen" ) ] .
+
+nb:ProtocolShape a sh:NodeShape ; sh:targetClass nb:Protocol ;
+  sh:property [ sh:path nb:version ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path nb:protocolKind ; sh:minCount 1 ; sh:in ( "ervaring" "werkinstructie" "protocol_dierenarts" ) ] ;
+  sh:property [ sh:path nb:validFrom ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ] .
