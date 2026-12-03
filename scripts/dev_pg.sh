@@ -14,6 +14,11 @@ fi
 case "${1:-start}" in
   start)
     mkdir -p "$DATA"; [ -n "$RUNAS" ] && chown -R postgres "$ROOT/.data"
+    if [ -n "$RUNAS" ] && ! $RUNAS test -w "$DATA"; then
+      echo "FOUT: gebruiker 'postgres' kan $DATA niet bereiken (een bovenliggende map is afgeschermd)." >&2
+      echo "Zet de repository op een voor 'postgres' toegankelijke plek of gebruik een eigen DATABASE_URL." >&2
+      exit 1
+    fi
     if [ ! -f "$DATA/PG_VERSION" ]; then
       $RUNAS "$PGBIN/initdb" -D "$DATA" -U boer --auth=trust -E UTF8 --locale=C.UTF-8 >/dev/null
     fi
