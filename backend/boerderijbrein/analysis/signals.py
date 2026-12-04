@@ -335,7 +335,7 @@ def _retract_reason(conn, farm_id: int, s: dict) -> dict:
     ref = date.fromisoformat(a["analysis_date"])
     affected = sorted(x for x in days if ref - timedelta(days=WINDOW_CALC["baseline_days"][0]) <= date.fromisoformat(x) <= ref)
     if affected:
-        text = (f"Ingetrokken: na nagekomen gegevens voor {', '.join(affected)} geldt de regel niet meer. "
+        text = (f"Ingetrokken: na nagekomen gegevens voor {', '.join(date.fromisoformat(x).strftime('%d-%m-%Y') for x in affected)} geldt de regel niet meer. "
                 "De afwijking kwam door een onvolledige levering, niet door de dieren. Historie blijft bewaard.")
         return {"text": text, "issue": {"kind": "signaal_door_gegevensprobleem", "key": f"signaal-ingetrokken:{s['id']}",
                                         "title": f"{s['title']} — bleek een gegevensprobleem (onvolledige levering)",

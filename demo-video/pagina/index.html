@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boerderijbrein demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rustig en praktisch, voor een melkveehouder
+   IDEA: een stalbord met de film als telefoon in de hand
+   PICTURE: de video zelf, groot, in telefoonformaat
+   COLOUR and TYPE: weidegroen #1f5c3a, stro #f2c14e, Inter
+   LAYOUT: video links, hoofdstukken rechts; onder 760px gestapeld */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#11201a);--ink:light-dark(#1b241f,#eef2ec);--sub:light-dark(#4d5a52,#b7c4bb);--card:light-dark(#fff,#1a2e25);--g:#1f5c3a;--s:#f2c14e;--line:light-dark(#dcd6c6,#2c4237)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--g);color:#fff;padding:28px max(5vw,16px) 24px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+header p{margin:0;max-width:62ch;opacity:.92}
+.tag{display:inline-block;background:var(--s);color:#2a2200;font-weight:600;font-size:13px;padding:2px 10px;border-radius:999px;margin-bottom:12px}
+main{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(20px,4vw,48px);padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px}
+.phone{background:#0e1a14;border-radius:28px;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+video{display:block;width:100%;height:auto;border-radius:20px;background:#000}
+h2{font-size:22px;margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:3.4em 1fr;gap:10px;width:100%;min-height:44px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+button[aria-current=true]{border-color:var(--g);box-shadow:inset 4px 0 0 var(--g)}
+.t{font-variant-numeric:tabular-nums;color:var(--sub);white-space:nowrap}
+b{display:block;font-weight:600}
+small{display:block;color:var(--sub);font-size:14px}
+.note{margin-top:18px;font-size:14px;color:var(--sub)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.phone{max-width:400px;margin:0 auto}}
+</style></head><body>
+<header><span class="tag">Synthetische demo</span>
+<h1>Boerderijbrein: een rondleiding voor Nelis</h1>
+<p>In ruim drie minuten van melkexport tot opgevolgde taak. Alle koeien en cijfers zijn verzonnen; er is nog niets gekoppeld aan uw eigen systemen.</p></header>
+<main>
+<div class="phone"><video id="v" src="demo.mp4" controls playsinline preload="metadata"></video></div>
+<section><h2>Hoofdstukken</h2><ol id="list"></ol>
+<p class="note">Zonder geluid; de uitleg staat in beeld. Tik op een hoofdstuk om daarheen te springen.</p></section>
+</main>
+<script>{
+const ch=[[0,'Begin van de dag','Het scherm Vandaag; de melkgegevens ontbreken nog'],[11,'Melkgegevens inlezen','Exportbestand kiezen, twijfelgevallen apart gezet'],[40,'Wat vraagt aandacht','Urgent bovenaan, de rest kort gehouden'],[48,'Dossier koe 381','Minder melk én minder herkauwen'],[80,'Voergroep Noord','12 van de 40 koeien tegelijk lager'],[101,'Klopt de meting?','Gegevenscontrole en bewijs per koe'],[115,'Taak voor de medewerker','Voorstel volgens uw werkinstructie, u bevestigt'],[127,'Uitkomst vastleggen','Wat bleek er, en van de lijst af'],[146,'Als de app zich vergist','Voergroep Midden: een meetprobleem, signaal ingetrokken'],[195,'Wat dit is','Proefversie; volgende stap met uw toestemming']];
+const v=document.getElementById('v'),L=document.getElementById('list');
+const mm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+L.innerHTML=ch.map((c,i)=>`<li><button data-i="${i}"><span class="t">${mm(c[0])}</span><span><b>${c[1]}</b><small>${c[2]}</small></span></button></li>`).join('');
+L.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;v.currentTime=ch[+b.dataset.i][0];v.play().catch(()=>{});});
+const mark=()=>{let k=0;ch.forEach((c,i)=>{if(v.currentTime>=c[0])k=i});L.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',i===k))};
+v.addEventListener('timeupdate',mark);mark();
+}</script></body></html>
