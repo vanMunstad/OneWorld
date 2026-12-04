@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, fmtDate, fmtDateTime, type Json } from "../api";
+import { api, fmtDate, fmtDateTime, type Json, fmtChange, METRIC_LABEL, SOURCE_LABEL } from "../api";
 import { Card, DailyBars, ErrorBox, Status } from "../components";
 import type { Ctx } from "../App";
 
@@ -96,8 +96,7 @@ export function AnimalDetail({ id, ctx }: { id: string; ctx: Ctx }) {
             <DailyBars title="Herkauwen" unit="min/dag" points={d.series.herkauwen_min_dag} from={from} to={to}
               baseline={rw ? [rw.baseline_from, rw.baseline_to] : undefined} window={rw ? [rw.window_from, rw.window_to] : undefined} />
             {d.windows.map((w: Json) => (
-              <p key={w.id} className="meta">{w.metric}: analysedatum {fmtDate(w.analysis_date)} · dekking {w.coverage_status}
-                {w.ratio != null ? ` · venster/basis ${Number(w.ratio).toFixed(2)}` : ""}{w.coverage_reason ? ` · ${w.coverage_reason}` : ""}</p>
+              <p key={w.id} className="meta">{METRIC_LABEL[w.metric] ?? w.metric}: {w.ratio != null ? `${fmtChange(w.ratio)} t.o.v. eigen basis` : "geen vergelijking mogelijk"} · analysedatum {fmtDate(w.analysis_date)} · gegevens {w.coverage_status}{w.coverage_reason ? ` · ${w.coverage_reason}` : ""}</p>
             ))}
           </>
         ) : <p className="muted">Geen metingen bekend.</p>}
@@ -143,7 +142,7 @@ export function AnimalDetail({ id, ctx }: { id: string; ctx: Ctx }) {
         <table className="small"><thead><tr><th>Soort</th><th>Datum</th><th>Bekend sinds</th><th>Bron</th></tr></thead>
           <tbody>{d.events.map((e: Json) => (
             <tr key={e.id} className={e.current ? "" : "superseded"}><td>{e.kind}{!e.current && " (gecorrigeerd)"}</td><td>{fmtDate(e.date)}</td>
-              <td>{fmtDate(e.recorded_at)}</td><td>{e.source_code}</td></tr>))}</tbody></table>
+              <td>{fmtDate(e.recorded_at)}</td><td>{SOURCE_LABEL[e.source_code] ?? e.source_code}</td></tr>))}</tbody></table>
       </Card>
       <Card title="Wat ontbreekt" tone="muted"><ul>{d.missing.map((m: string) => <li key={m}>{m}</li>)}</ul></Card>
     </div>

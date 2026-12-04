@@ -47,6 +47,21 @@ export async function api(path: string, opts: { method?: string; body?: unknown;
   return ct.includes("json") ? res.json() : res.text();
 }
 
+// Leesbare namen voor interne codes (alleen weergave).
+export const SOURCE_LABEL: Record<string, string> = { MGMT: "Management", MELK: "Melk", SENS: "Sensoren", VOER: "Voer", LOKAAL: "App" };
+export const RULE_LABEL: Record<string, string> = { groepsafwijking: "groepsafwijking", melk_en_herkauwen: "melk én herkauwen" };
+export const METRIC_LABEL: Record<string, string> = { melk_massa_kg: "Melk", herkauwen_min_dag: "Herkauwen", melk_volume_l: "Melkvolume" };
+export function fmtNum(v: unknown, digits = 1): string {
+  if (v == null || v === "") return "—";
+  return Number(v).toLocaleString("nl-NL", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+/** Verhouding venster/basis als procentuele verandering, bijv. 0.73 → "−27%". */
+export function fmtChange(ratio: unknown): string {
+  if (ratio == null) return "—";
+  const pct = Math.round((Number(ratio) - 1) * 100);
+  return pct === 0 ? "0%" : `${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`;
+}
+
 const TZ = "Europe/Amsterdam";
 export function fmtDate(s?: string | null): string {
   if (!s) return "—";

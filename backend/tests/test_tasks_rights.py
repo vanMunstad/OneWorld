@@ -49,6 +49,10 @@ def test_full_route_task_confirm_outcome_persists(client, conn):
         assert d["status"] == "afgerond" and d["outcomes"][0]["text"].startswith("Voerhek")
         s = c2.get(f"/api/signals/{sid}", headers=OWNER).json()
         assert any(x["status"] == "afgerond" and x.get("text") for x in s["graph"]["tasks"])   # V8 via de graaf
+        # Opgevolgd signaal komt niet opnieuw als aandachtspunt terug, maar onder 'Al opgevolgd'
+        today_view = c2.get("/api/today", headers=OWNER).json()
+        assert sid not in [x["id"] for x in today_view["urgent"] + today_view["selection"]]
+        assert any(x["id"] == sid and x["handled_text"].startswith("Voerhek") for x in today_view["handled"])
 
 
 def test_draft_is_idempotent_and_retracted_signal_refused(conn, demo_loaded):

@@ -543,7 +543,8 @@ def import_file(conn, farm_id: int, filename: str, content: bytes, profile_id: s
         conn.execute("""INSERT INTO data_issue (farm_id, source_id, kind, issue_key, title, details, created_at)
                         VALUES (%s,%s,'nagekomen_gegevens',%s,%s,%s,%s) ON CONFLICT (farm_id, issue_key) DO NOTHING""",
                      (farm_id, src["id"], f"nagekomen:{src['id']}:{delivery['id']}",
-                      f"Levering #{delivery['id']} vulde eerder als compleet beschouwde dagen aan ({', '.join(days)})",
+                      f"{filename}: nagekomen gegevens voor {', '.join(date.fromisoformat(d).strftime('%d-%m-%Y') for d in days)} "
+                      "(die dag(en) leken eerder compleet; conclusies worden opnieuw berekend)",
                       json.dumps({"dagen": ctx.late_dates, "levering": delivery["id"]}), now))
     jobs.enqueue(conn, farm_id, "recompute", {"reason": f"import {run['id']}", "delivery_id": delivery["id"]})
     return {"import_run_id": run["id"], "status": "verwerkt", "report": report}

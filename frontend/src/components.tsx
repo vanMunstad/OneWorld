@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from "react";
-import { fmtDate, type Json } from "./api";
+import { fmtDate, SOURCE_LABEL, type Json } from "./api";
 
 export function Card({ title, children, tone }: { title?: ReactNode; children: ReactNode; tone?: "urgent" | "warn" | "muted" }) {
   return (
@@ -25,9 +25,8 @@ export function Freshness({ sources }: { sources: Json[] }) {
       {sources
         .filter((s) => s.code !== "LOKAAL")
         .map((s) => (
-          <span key={s.id} className={`chip st-${s.state.replace(/ /g, "-")}`} title={`${s.name}\nNieuwste gegevens: ${s.newest_data ?? "—"}`}>
-            {s.code}: {s.state}
-            {s.lag_hours != null && ` (${Math.round(s.lag_hours)} u)`}
+          <span key={s.id} className={`chip st-${s.state.replace(/ /g, "-")}`} title={`${s.name}\nNieuwste gegevens: ${s.newest_data ?? "—"}${s.lag_hours != null ? `\nAchterstand: ${Math.round(s.lag_hours)} uur` : ""}`}>
+            {SOURCE_LABEL[s.code] ?? s.code}: {s.state}
           </span>
         ))}
     </div>

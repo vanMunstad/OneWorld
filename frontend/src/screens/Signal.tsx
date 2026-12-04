@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, fmtDate, fmtDateTime, type Json } from "../api";
+import { api, fmtDate, fmtDateTime, type Json, fmtNum, fmtChange, RULE_LABEL } from "../api";
 import { Card, ErrorBox, Status } from "../components";
 import type { Ctx } from "../App";
 
@@ -21,7 +21,7 @@ export function SignalDetail({ id, ctx }: { id: string; ctx: Ctx }) {
   return (
     <div>
       <h2>{s.status === "ingetrokken" ? <s>{s.title}</s> : s.title}</h2>
-      <p className="meta"><Status value={s.status} /> {s.urgency} · analysedatum {fmtDate(s.reference_date)} · regel {s.rule_id} v{s.rule_version} · graaf-snapshot v{s.graph_snapshot_version}</p>
+      <p className="meta"><Status value={s.status} /> {s.urgency} · analysedatum {fmtDate(s.reference_date)} · regel {RULE_LABEL[s.rule_id] ?? s.rule_id} (v{s.rule_version}) · kennisgraaf versie {s.graph_snapshot_version}</p>
       <ErrorBox error={err} />
       {s.status === "ingetrokken" && <div className="warnline">Ingetrokken {fmtDateTime(s.retracted_at)}: {s.retract_reason}</div>}
 
@@ -38,7 +38,7 @@ export function SignalDetail({ id, ctx }: { id: string; ctx: Ctx }) {
             </tbody>
           </table>
         )}
-        {a.milk_ratio != null && <p className="meta">Melk venster/basis {a.milk_ratio.toFixed(2)} · herkauwen venster/basis {a.rumination_ratio.toFixed(2)}</p>}
+        {a.milk_ratio != null && <p className="meta">Melk {fmtChange(a.milk_ratio)} · herkauwen {fmtChange(a.rumination_ratio)} ten opzichte van de eigen basisperiode</p>}
         <p className="meta">Selectie: basisperiode dag −14 t/m −8, venster dag −1 t/m 0; drempel {a.threshold ?? "zie regel"} (demonstratie-instelling). Percentages berekend door programmatuur.</p>
       </Card>
 
@@ -101,9 +101,9 @@ export function SignalDetail({ id, ctx }: { id: string; ctx: Ctx }) {
       <Card title={`Bewijs (${s.evidence.length})`}>
         <details>
           <summary>Afwijkende vensters ({s.evidence_windows.length})</summary>
-          <table className="small"><thead><tr><th>Dier</th><th>Basis</th><th>Venster</th><th>Verhouding</th></tr></thead>
+          <table className="small"><thead><tr><th>Dier</th><th>Basis (kg/dag)</th><th>Laatste 2 dagen</th><th>Verschil</th></tr></thead>
             <tbody>{s.evidence_windows.map((w: Json) => (
-              <tr key={w.id}><td><a href={`#/koe/${w.animal_id}`}>{s.animals.find((x: Json) => x.id === w.animal_id)?.stall ?? w.animal_id}</a></td><td>{w.baseline_mean}</td><td>{w.window_mean}</td><td>{Number(w.ratio).toFixed(2)}</td></tr>))}</tbody></table>
+              <tr key={w.id}><td><a href={`#/koe/${w.animal_id}`}>{s.animals.find((x: Json) => x.id === w.animal_id)?.stall ?? w.animal_id}</a></td><td>{fmtNum(w.baseline_mean)}</td><td>{fmtNum(w.window_mean)}</td><td>{fmtChange(w.ratio)}</td></tr>))}</tbody></table>
         </details>
         <details>
           <summary>Alle bewijsobjecten</summary>
@@ -111,7 +111,7 @@ export function SignalDetail({ id, ctx }: { id: string; ctx: Ctx }) {
         </details>
         {s.graph && (
           <details>
-            <summary>Rechtstreeks uit kennisgraaf (snapshot v{s.graph.snapshot}, checkpoint {s.graph.checkpoint})</summary>
+            <summary>Rechtstreeks uit de huidige kennisgraaf (versie {s.graph.snapshot}{s.graph.snapshot !== s.graph_snapshot_version ? `; signaal berekend op versie ${s.graph_snapshot_version}` : ""})</summary>
             <p className="meta">{s.graph.evidence.length} bewijsrelaties (nb:hasEvidence); {s.graph.tasks.length} taak/uitkomst-relaties.</p>
             <ul className="meta">{s.graph.tasks.map((t: Json, i: number) => <li key={i}>{t.taskLabel}: {t.status}{t.ownerLabel ? ` · ${t.ownerLabel}` : ""}{t.text ? ` · uitkomst: ${t.text}` : ""}</li>)}</ul>
           </details>

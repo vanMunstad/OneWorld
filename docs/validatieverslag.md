@@ -89,3 +89,20 @@ leveranciersexports, gezondheidswinst of tijdwinst op het bedrijf.
    gebruiker `postgres` kan bereiken; het script geeft daar nu een duidelijke fout over.
 5. `DEMO_NOW` staat standaard op 30-11-2026 09:00. Zonder die demoklok zijn de synthetische bronnen
    "achterstallig".
+
+## 5. Aanvulling 4 december 2026 — demofilmpje en verbeteringen
+
+Bij het maken van het demofilmpje (`demo-video/`) is de route met de ogen van de boer doorlopen. Gevonden en verbeterd:
+
+| Bevinding | Verbetering |
+|---|---|
+| Getallen met een punt als decimaalteken (`34.886` leest in het Nederlands als ruim 34 duizend) en verhoudingen als `0.73` | Nederlandse notatie (`34,9`) en procentueel verschil (`−27%`) in bewijstabel, signaal en dossier |
+| Interne codes in beeld (`MGMT`, `SENS`, `melk_en_herkauwen`, `melk_massa_kg`) | Leesbare namen (Management, Sensoren, “melk én herkauwen”, Melk) |
+| Een signaal met een afgeronde taak bleef op *Vandaag* staan alsof er niets mee gedaan was | Nieuw kopje **Al opgevolgd** met de uitkomst; het signaal telt niet meer mee als aandachtspunt (test toegevoegd) |
+| “Voor 0 dieren in deze groep …” | Zin aangepast als er in de groep niemand ontbreekt |
+| Datums als `2026-11-26` in gegevensproblemen en de gegevenscontrole | `26-11-2026` |
+| Taak: “eigenaar Medewerker” (verwarrend naast de rol Eigenaar) | “verantwoordelijke” |
+| Bewijs uit de kennisgraaf noemde een andere versie dan het signaal, zonder uitleg | Toont nu beide versies expliciet |
+
+Na deze wijzigingen: testsuite **37 geslaagd** (`test_full_route_task_confirm_outcome_persists` uitgebreid), typecontrole
+en build geslaagd, opname zonder consolefouten.

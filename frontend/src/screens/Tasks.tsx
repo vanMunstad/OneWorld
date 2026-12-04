@@ -44,7 +44,7 @@ export function TaskDetail({ id, ctx }: { id: string; ctx: Ctx }) {
   return (
     <div>
       <h2>{t.title}</h2>
-      <p className="meta"><Status value={t.status} /> eigenaar {t.owner_name ?? "—"} · terugkommoment {fmtDate(t.due_date)}
+      <p className="meta"><Status value={t.status} /> verantwoordelijke {t.owner_name ?? "—"} · terugkommoment {fmtDate(t.due_date)}
         {t.signal_id && <> · <a href={`#/signaal/${t.signal_id}`}>signaal en bewijs</a></>}</p>
       <ErrorBox error={err} />
       {t.status === "concept" && <div className="note">Dit is een <strong>voorstel</strong> van het systeem. Er gebeurt niets totdat u het bevestigt.</div>}

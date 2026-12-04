@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, fmtDate, fmtDateTime, type Json } from "../api";
+import { api, fmtDate, fmtDateTime, RULE_LABEL, type Json } from "../api";
 import { Card, ErrorBox, Freshness, Status } from "../components";
 import type { Ctx } from "../App";
 
@@ -8,7 +8,7 @@ function SignalCard({ s }: { s: Json }) {
     <Card tone={s.urgency === "urgent" ? "urgent" : undefined}
       title={<>{s.urgency === "urgent" && <span className="badge urgent">urgent</span>} {s.title}</>}>
       <p className="summary">{s.summary}</p>
-      <p className="meta">Analysedatum {fmtDate(s.reference_date)} · regel {s.rule_id}{s.open_task_id ? " · taak loopt" : ""}</p>
+      <p className="meta">Analysedatum {fmtDate(s.reference_date)} · regel {RULE_LABEL[s.rule_id] ?? s.rule_id}{s.open_task_id ? " · taak loopt" : ""}</p>
       <a className="btn" href={`#/signaal/${s.id}`}>Waarom zie ik dit?</a>
     </Card>
   );
@@ -38,6 +38,18 @@ export function Today({ ctx }: { ctx: Ctx }) {
       {d.selection.length === 0 && <p className="muted">Geen.</p>}
       {d.selection.map((s: Json) => <SignalCard key={s.id} s={s} />)}
       {d.hidden_non_urgent > 0 && <p className="muted">{d.hidden_non_urgent} niet-urgente punten niet uitgelicht (wel te vinden onder signalen).</p>}
+
+      {d.handled?.length > 0 && (
+        <>
+          <h3 className="section">Al opgevolgd</h3>
+          <ul className="list">
+            {d.handled.map((s: Json) => (
+              <li key={s.id}><a href={`#/signaal/${s.id}`}>✔ {s.title}</a>
+                <div className="meta">Taak afgerond {fmtDateTime(s.handled_at)}{s.handled_text ? ` — “${s.handled_text}”` : ""}</div></li>
+            ))}
+          </ul>
+        </>
+      )}
 
       <h3 className="section">Taken en terugkommomenten</h3>
       {d.tasks_due.length + d.tasks_later.length === 0 && <p className="muted">Geen open taken.</p>}

@@ -152,7 +152,8 @@ def group_text(code: str, gr: dict, ctx: dict, d: date) -> dict:
         checks.append("Controleer of een gedeelde meetbron of export de afwijking kan verklaren.")
     if ctx["moves_into_group"]:
         checks.append(f"{len(ctx['moves_into_group'])} dier(en) kwamen in de aanloop in deze groep: groepswisseling als alternatieve verklaring meenemen.")
-    missing = (f"Voor {gr['excluded']} dieren in deze groep en in totaal {gr['excluded_total']} dieren op het bedrijf "
+    missing = ((f"Voor {gr['excluded']} dieren in deze groep" if gr['excluded'] else "Alle dieren in deze groep zijn vergelijkbaar. Voor")
+               + f" in totaal {gr['excluded_total']} dieren op het bedrijf "
                "is de informatie onvoldoende of niet vergelijkbaar; zij tellen niet mee.")
     return {"text": " ".join(lines), "checks": checks, "missing": missing}
 
@@ -378,7 +379,7 @@ def inspect_signal(conn, farm_id: int, signal_id: int) -> dict:
     suspicious = [f for f in findings if f["dieren_met_minder_melkingen"] >= max(3, len(animals) // 2)]
     if suspicious:
         f = suspicious[0]
-        verdict = (f"Mogelijk gegevensprobleem: op {f['datum']} hebben {f['dieren_met_minder_melkingen']} van de "
+        verdict = (f"Mogelijk gegevensprobleem: op {date.fromisoformat(str(f['datum'])).strftime('%d-%m-%Y')} hebben {f['dieren_met_minder_melkingen']} van de "
                    f"{f['van_afwijkende_dieren']} afwijkende dieren minder melkingen dan gebruikelijk, via "
                    f"{', '.join(f['melkplaatsen'])}. Controleer of de export volledig was voordat u conclusies trekt.")
     else:
