@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, fmtDate, fmtDateTime, type Json, fmtChange, METRIC_LABEL, SOURCE_LABEL } from "../api";
-import { Card, DailyBars, ErrorBox, Status } from "../components";
+import { Card, DailyBars, ErrorBox, Icon, Status } from "../components";
 import type { Ctx } from "../App";
 
 export function Animals() {
@@ -16,12 +16,19 @@ export function Animals() {
       <h2>Koeien</h2>
       <input className="search" placeholder="Stalnummer, levensnummer of naam" value={q} onChange={(e) => setQ(e.target.value)} inputMode="search" />
       <ErrorBox error={err} />
-      <ul className="list">
+      <p className="meta" style={{ margin: "10px 2px 0" }}>{rows.length} dieren</p>
+      <ul className="cows">
         {rows.map((a) => (
           <li key={a.id}>
-            <a href={`#/koe/${a.id}`}><strong>{a.stall ? `Koe ${a.stall}` : "Geen stalnummer"}</strong> · {a.display_name}</a>
-            <div className="meta">{a.levensnummer} · {a.groep ? `voergroep ${a.groep.toLowerCase()}` : "geen geldige groep (bijv. afgevoerd)"}
-              {a.open_signals > 0 && <span className="badge">{a.open_signals} signaal</span>}</div>
+            <a className="cow" href={`#/koe/${a.id}`}>
+              <span className={`tag-no ${a.stall ? "" : "none"}`}>{a.stall ?? "—"}</span>
+              <span className="txt">
+                <b>{a.stall ? `Koe ${a.stall}` : "Geen stalnummer"} · {a.display_name}</b>
+                <span>{a.groep ? `Voergroep ${a.groep.toLowerCase()}` : "geen geldige groep (bijv. afgevoerd)"} · {a.levensnummer}</span>
+              </span>
+              {a.open_signals > 0 && <span className="dot" title={`${a.open_signals} open signaal`} aria-label={`${a.open_signals} open signaal`} />}
+              <span className="chev"><Icon name="chevron" size={18} /></span>
+            </a>
           </li>
         ))}
       </ul>
@@ -45,6 +52,7 @@ export function AnimalDetail({ id, ctx }: { id: string; ctx: Ctx }) {
   const from = to ? new Date(new Date(to + "T12:00:00Z").getTime() - 20 * 864e5).toISOString().slice(0, 10) : "";
   const mw = d.windows.find((w: Json) => w.metric === "melk_massa_kg");
   const rw = d.windows.find((w: Json) => w.metric === "herkauwen_min_dag");
+  const curGroup = d.groups.find((g: Json) => !g.valid_to);
 
   const check = async () => {
     setErr(null);
@@ -60,8 +68,18 @@ export function AnimalDetail({ id, ctx }: { id: string; ctx: Ctx }) {
 
   return (
     <div>
-      <h2>Koe {a.stall ?? "—"} <span className="muted">· {a.display_name}</span></h2>
-      <p className="meta">Levensnummer {a.levensnummer} · interne sleutel {a.internal_key}</p>
+      <div className="dossier-head">
+        <span className="tag-no">{a.stall ?? "—"}</span>
+        <div>
+          <h2>Koe {a.stall ?? "—"} <span className="muted">· {a.display_name}</span></h2>
+          <p className="meta" style={{ margin: 0 }}>{a.levensnummer}{curGroup ? ` · voergroep ${String(curGroup.code).toLowerCase()}` : ""}</p>
+        </div>
+      </div>
+      <div className="stats">
+        <div className="stat"><b>{d.lactation.days_in_milk ?? "—"}</b><span>dagen in lactatie</span></div>
+        <div className={`stat ${mw?.ratio != null && mw.ratio < 1 ? "down" : ""}`}><b>{mw?.ratio != null ? fmtChange(mw.ratio) : "—"}</b><span>melk t.o.v. basis</span></div>
+        <div className={`stat ${rw?.ratio != null && rw.ratio < 1 ? "down" : ""}`}><b>{rw?.ratio != null ? fmtChange(rw.ratio) : "—"}</b><span>herkauwen t.o.v. basis</span></div>
+      </div>
       <ErrorBox error={err} />
       <div className="row">
         <label className="meta">Historische weergave (alleen wat toen bekend was):{" "}

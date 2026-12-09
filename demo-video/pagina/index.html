@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boerderijbrein demo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: rustig en praktisch, voor een melkveehouder
    IDEA: een stalbord met de film als telefoon in de hand
    PICTURE: de video zelf, groot, in telefoonformaat
-   COLOUR and TYPE: weidegroen #1f5c3a, stro #f2c14e, Inter
+   COLOUR and TYPE: bosgroen #0d3b2a, vers gras #b8e35a, Plus Jakarta Sans
    LAYOUT: video links, hoofdstukken rechts; onder 760px gestapeld */
-:root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#11201a);--ink:light-dark(#1b241f,#eef2ec);--sub:light-dark(#4d5a52,#b7c4bb);--card:light-dark(#fff,#1a2e25);--g:#1f5c3a;--s:#f2c14e;--line:light-dark(#dcd6c6,#2c4237)}
+:root{color-scheme:light dark;--bg:light-dark(#eef1ec,#0b1511);--ink:light-dark(#1b241f,#eef2ec);--sub:light-dark(#4d5a52,#b7c4bb);--card:light-dark(#fff,#13211b);--g:#0d3b2a;--s:#b8e35a;--line:light-dark(#dcd6c6,#2c4237)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
 header{background:var(--g);color:#fff;padding:28px max(5vw,16px) 24px}
 h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
 header p{margin:0;max-width:62ch;opacity:.92}
-.tag{display:inline-block;background:var(--s);color:#2a2200;font-weight:600;font-size:13px;padding:2px 10px;border-radius:999px;margin-bottom:12px}
+.tag{display:inline-block;background:var(--s);color:#1d2b05;font-weight:600;font-size:13px;padding:2px 10px;border-radius:999px;margin-bottom:12px}
 main{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(20px,4vw,48px);padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px}
 .phone{background:#0e1a14;border-radius:28px;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
 video{display:block;width:100%;height:auto;border-radius:20px;background:#000}
@@ -39,7 +39,7 @@ small{display:block;color:var(--sub);font-size:14px}
 <p class="note">Zonder geluid; de uitleg staat in beeld. Tik op een hoofdstuk om daarheen te springen.</p></section>
 </main>
 <script>{
-const ch=[[0,'Begin van de dag','Het scherm Vandaag; de melkgegevens ontbreken nog'],[11,'Melkgegevens inlezen','Exportbestand kiezen, twijfelgevallen apart gezet'],[40,'Wat vraagt aandacht','Urgent bovenaan, de rest kort gehouden'],[48,'Dossier koe 381','Minder melk én minder herkauwen'],[80,'Voergroep Noord','12 van de 40 koeien tegelijk lager'],[101,'Klopt de meting?','Gegevenscontrole en bewijs per koe'],[115,'Taak voor de medewerker','Voorstel volgens uw werkinstructie, u bevestigt'],[127,'Uitkomst vastleggen','Wat bleek er, en van de lijst af'],[146,'Als de app zich vergist','Voergroep Midden: een meetprobleem, signaal ingetrokken'],[195,'Wat dit is','Proefversie; volgende stap met uw toestemming']];
+const ch=[[0,'Begin van de dag','Het scherm Vandaag; de melkgegevens ontbreken nog'],[11,'Melkgegevens inlezen','Exportbestand kiezen, twijfelgevallen apart gezet'],[39,'Wat vraagt aandacht','Urgent bovenaan, de rest kort gehouden'],[47,'Dossier koe 381','Minder melk én minder herkauwen'],[79,'Voergroep Noord','12 van de 40 koeien tegelijk lager'],[100,'Klopt de meting?','Gegevenscontrole en bewijs per koe'],[114,'Taak voor de medewerker','Voorstel volgens uw werkinstructie, u bevestigt'],[126,'Uitkomst vastleggen','Wat bleek er, en van de lijst af'],[145,'Als de app zich vergist','Voergroep Midden: een meetprobleem, signaal ingetrokken'],[196,'Wat dit is','Proefversie; volgende stap met uw toestemming']];
 const v=document.getElementById('v'),L=document.getElementById('list');
 const mm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 L.innerHTML=ch.map((c,i)=>`<li><button data-i="${i}"><span class="t">${mm(c[0])}</span><span><b>${c[1]}</b><small>${c[2]}</small></span></button></li>`).join('');

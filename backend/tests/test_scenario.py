@@ -92,3 +92,15 @@ def test_individual_signal_combines_two_sources(conn):
 def test_counterexample_signal_present_before_supplement(conn):
     s = _signal(conn, farm_id(conn), "voergroep Midden")
     assert s["status"] == "actief"   # schijnbaar inhoudelijk signaal (wordt in test_counterexample ingetrokken)
+
+
+def test_dossier_shows_latest_window_per_metric(conn):
+    """Herkauwen loopt een dag achter op melk; het dossier moet toch beide vensters tonen."""
+    from boerderijbrein.services import dossier
+    fid = farm_id(conn)
+    aid = animal_by_lev(conn, S.lev(S.INDIVIDUAL))
+    d = dossier.detail(conn, fid, aid)
+    by_metric = {w["metric"]: w for w in d["windows"]}
+    assert {"melk_massa_kg", "herkauwen_min_dag"} <= set(by_metric)
+    assert by_metric["herkauwen_min_dag"]["analysis_date"] < by_metric["melk_massa_kg"]["analysis_date"]
+    assert by_metric["herkauwen_min_dag"]["ratio"] is not None

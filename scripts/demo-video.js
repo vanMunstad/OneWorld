@@ -11,7 +11,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const ctx = await b.newContext({ viewport: { width: 780, height: 1688 }, deviceScaleFactor: 1, locale: 'nl-NL', timezoneId: 'Europe/Amsterdam',
     recordVideo: { dir: path.join(SP, 'opname'), size: { width: 780, height: 1688 } } });
   await ctx.addInitScript(() => {
-    const css = `#demo-cap{position:fixed;left:8px;right:8px;bottom:78px;z-index:99999;background:rgba(20,30,25,.92);color:#fff;
+    const css = `#demo-cap{position:fixed;left:8px;right:8px;bottom:100px;z-index:99999;background:rgba(20,30,25,.92);color:#fff;
       font:600 15px/1.35 system-ui,sans-serif;padding:10px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:opacity .3s}
       #demo-cap small{display:block;font-weight:400;font-size:12.5px;opacity:.85;margin-top:3px}
       .demo-tap{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,170,0,.55);
@@ -37,7 +37,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await cap('Zo begint uw dag: het scherm “Vandaag”', 'Bovenaan ziet u of elke bron bijgewerkt is. De melkgegevens ontbreken nog.', 4500);
 
   // 1 importeren
-  await tap('nav >> text=Gegevensbronnen'); await p.waitForSelector('input[type=file]');
+  await tap('nav >> text=Bronnen'); await p.waitForSelector('input[type=file]');
   await cap('1. Melkgegevens inlezen', 'U kiest het exportbestand uit uw melksysteem (CSV of Excel). Meer is niet nodig.', 3500);
   await p.setInputFiles('input[type=file]', `${D}/05_melkingen.csv`); await wait(900);
   await tap('button:has-text("Importeren")');
@@ -107,7 +107,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await tap('text=Controleer gegevens'); await p.waitForSelector('text=Mogelijk gegevensprobleem');
   await p.locator('text=Mogelijk gegevensprobleem').first().scrollIntoViewIfNeeded(); await wait(300);
   await cap('Waarschijnlijk een meetprobleem, niet de koeien', 'Melkunit B gaf op 26 november veel minder melkingen door. Er mist dus een stuk van de export.', 6000);
-  await top(); await tap('nav >> text=Gegevensbronnen'); await p.waitForSelector('input[type=file]');
+  await top(); await tap('nav >> text=Bronnen'); await p.waitForSelector('input[type=file]');
   await cap('De ontbrekende melkingen alsnog inlezen', '', 2500);
   await p.setInputFiles('input[type=file]', `${D}/09_melkingen_aanvulling.csv`); await wait(700);
   await tap('button:has-text("Importeren")'); await p.waitForSelector('text=Importverslag');

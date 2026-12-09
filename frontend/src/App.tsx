@@ -6,6 +6,7 @@ import { SignalDetail } from "./screens/Signal";
 import { Tasks, TaskDetail } from "./screens/Tasks";
 import { Sources, ImportDetail } from "./screens/Sources";
 import { Questions } from "./screens/Questions";
+import { Icon } from "./components";
 
 function useHash(): string {
   const [hash, setHash] = useState(window.location.hash || "#/vandaag");
@@ -33,6 +34,12 @@ export default function App() {
   }, []);
   useEffect(load, [load, token]);
 
+  const [urgent, setUrgent] = useState(0);
+  useEffect(() => {
+    if (!me) return;
+    api("/today").then((d) => setUrgent(d.urgent.length)).catch(() => {});
+  }, [me, hash]);
+
   const parts = hash.replace(/^#\//, "").split("/");
   const route = parts[0];
   const id = parts[1];
@@ -50,47 +57,63 @@ export default function App() {
   else if (route === "vragen") screen = <Questions />;
   else screen = <Today ctx={ctx} />;
 
-  const tab = (r: string, label: string, also: string[] = []) => (
+  const detail = ["koe", "signaal", "taak", "import", "vragen"].includes(route);
+  const tab = (r: string, label: string, icon: string, also: string[] = [], pip = 0) => (
     <a href={`#/${r}`} className={route === r || also.includes(route) || (r === "vandaag" && !route) ? "active" : ""}>
+      <Icon name={icon} />
       {label}
+      {pip > 0 && <span className="pip" aria-label={`${pip} urgent`}>{pip}</span>}
     </a>
   );
 
   return (
     <div className="app">
       <header className="top">
-        <div>
-          <strong>Boerderijbrein</strong>
-          <span className="badge demo" title="Alle dieren, aantallen en gebeurtenissen zijn verzonnen">SYNTHETISCHE DEMO</span>
-        </div>
-        <select
-          aria-label="Gebruiker"
-          value={token}
-          onChange={(e) => {
-            setToken(e.target.value);
-            setTok(e.target.value);
-            window.location.hash = "#/vandaag";
-          }}
-        >
-          {TOKENS.map((t) => (
-            <option key={t.token} value={t.token}>
-              {t.label}
-            </option>
-          ))}
-        </select>
+        {detail && (
+          <button className="back" aria-label="Terug" onClick={() => (history.length > 1 ? history.back() : (window.location.hash = "#/vandaag"))}>
+            <Icon name="back" />
+          </button>
+        )}
+        <a className="brand" href="#/vandaag">
+          {!detail && <span className="logo"><Icon name="leaf" size={20} /></span>}
+          <span>
+            <strong>Boerderijbrein</strong>
+            <small>{me ? String(me.farm_name ?? me.user.farm_name).split(" — ")[0] : "Laden…"}</small>
+          </span>
+        </a>
+        <span className="who">
+          <select
+            aria-label="Gebruiker"
+            value={token}
+            onChange={(e) => {
+              setToken(e.target.value);
+              setTok(e.target.value);
+              window.location.hash = "#/vandaag";
+            }}
+          >
+            {TOKENS.map((t) => (
+              <option key={t.token} value={t.token}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </span>
       </header>
       {me && (
-        <div className="subbar">
-          {me.farm_name ?? me.user.farm_name} · {me.user.name} · demoklok {new Date(me.now).toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam" })}
-          {" · "}taalmodel: {me.llm === "off" ? "uit" : me.llm}
+        <div className="demo-strip" title="Alle dieren, aantallen en gebeurtenissen zijn verzonnen">
+          <span>Synthetische demo — verzonnen gegevens</span>
+          <span>
+            demoklok {new Date(me.now).toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+            {" · "}taalmodel {me.llm === "off" ? "uit" : me.llm}
+          </span>
         </div>
       )}
       <main>{screen}</main>
-      <nav className="bottom">
-        {tab("vandaag", "Vandaag", ["signaal", "vragen"])}
-        {tab("koeien", "Koeien", ["koe"])}
-        {tab("taken", "Taken", ["taak"])}
-        {tab("bronnen", "Gegevensbronnen", ["import"])}
+      <nav className="bottom" aria-label="Hoofdmenu">
+        {tab("vandaag", "Vandaag", "sun", ["signaal", "vragen"], urgent)}
+        {tab("koeien", "Koeien", "cow", ["koe"])}
+        {tab("taken", "Taken", "check", ["taak"])}
+        {tab("bronnen", "Bronnen", "db", ["import"])}
       </nav>
     </div>
   );

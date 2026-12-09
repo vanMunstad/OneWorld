@@ -15,12 +15,12 @@ export function Tasks() {
   return (
     <div>
       <h2>Taken</h2>
-      <label className="meta"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> ook afgeronde en afgewezen taken</label>
+      <label className="meta row" style={{ margin: "0 2px 12px" }}><input type="checkbox" style={{ width: 20, height: 20 }} checked={all} onChange={(e) => setAll(e.target.checked)} /> Toon ook afgeronde en afgewezen taken</label>
       <ErrorBox error={err} />
-      {rows.length === 0 && <p className="muted">Geen taken.</p>}
-      <ul className="list">{rows.map((t) => (
+      {rows.length === 0 && <p className="empty">Geen open taken.</p>}
+      {rows.length > 0 && <div className="listcard"><ul className="list">{rows.map((t) => (
         <li key={t.id}><a href={`#/taak/${t.id}`}>{t.title}</a>
-          <div className="meta"><Status value={t.status} /> {t.owner_name ?? "geen eigenaar"} · terugkommoment {fmtDate(t.due_date)} · {t.n_animals} dier(en)</div></li>))}</ul>
+          <div className="meta"><Status value={t.status} /> {t.owner_name ?? "nog niemand"} · terugkommoment {fmtDate(t.due_date)} · {t.n_animals} dier(en)</div></li>))}</ul></div>}
     </div>
   );
 }

@@ -5,7 +5,7 @@ known_at maakt een historische weergave mogelijk: alleen wat toen bekend was.
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from .. import timeutil
 from ..analysis.coverage import last_complete_day
@@ -78,14 +78,19 @@ def lactation(events: list[dict], at: datetime) -> dict:
     latest = max(calvings, key=lambda e: e["event_time"])
     near = [e for e in calvings if abs((e["event_time"] - latest["event_time"]).days) <= 30]
     dates = sorted({e["date"] for e in near})
+    def nl(d) -> str:
+        try:
+            return date.fromisoformat(str(d)[:10]).strftime("%d-%m-%Y")
+        except ValueError:
+            return str(d)
     if len(dates) > 1:
         return {"status": "conflict", "text": "Bronnen geven verschillende afkalfdata: " +
-                "; ".join(f"{e['date']} ({e['source_name']})" for e in near) +
+                "; ".join(f"{nl(e['date'])} ({e['source_name']})" for e in near) +
                 ". Geen bronvoorkeur vastgelegd: lactatiedagen niet berekend.", "sources": [e["source_code"] for e in near]}
     dim = (at.astimezone(timeutil.FARM_TZ).date() - latest["event_time"].astimezone(timeutil.FARM_TZ).date()).days
     srcs = sorted({e["source_name"] for e in near})
     return {"status": "bekend", "days_in_milk": dim, "calving_date": latest["date"], "sources": srcs,
-            "text": f"{dim} dagen in lactatie (afgekalfd {latest['date']}; bron: {', '.join(srcs)})."}
+            "text": f"{dim} dagen in lactatie (afgekalfd {nl(latest['date'])}; bron: {', '.join(srcs)})."}
 
 
 def detail(conn, farm_id: int, animal_id: int, known_at: datetime | None = None) -> dict | None:
@@ -114,8 +119,9 @@ def detail(conn, farm_id: int, animal_id: int, known_at: datetime | None = None)
         for p in pts:
             p["complete"] = lcd is not None and p["date"] <= lcd.isoformat()
         series[metric] = pts
-    windows = conn.execute("""SELECT * FROM observation_window WHERE animal_id=%s AND analysis_date=(SELECT max(analysis_date)
-                              FROM observation_window WHERE animal_id=%s) ORDER BY metric""", (animal_id, animal_id)).fetchall()
+    # Nieuwste venster per meetgrootheid: bronnen lopen niet gelijk (herkauwen kan een dag achter liggen).
+    windows = conn.execute("""SELECT DISTINCT ON (metric) * FROM observation_window WHERE animal_id=%s
+                              ORDER BY metric, analysis_date DESC, id DESC""", (animal_id,)).fetchall()
     sigs = conn.execute("""SELECT id, title, status, urgency, reference_date, retract_reason, kind FROM signal
                            WHERE farm_id=%s AND (subject_key=%s OR (analysis->'deviating_animals') @> to_jsonb(%s::int))
                            ORDER BY status, reference_date DESC""", (farm_id, f"dier:{animal_id}", animal_id)).fetchall()

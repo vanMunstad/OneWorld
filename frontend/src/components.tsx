@@ -121,3 +121,24 @@ export function DailyBars({ title, unit, points, from, to, baseline, window }: {
     </figure>
   );
 }
+
+// Eenvoudige lijniconen (eigen tekeningen, 24×24, stroke = currentColor).
+const ICONS: Record<string, ReactNode> = {
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
+  cow: <><path d="M6 8c-2 0-3.5-1.2-4-3 1.8-.4 3.4 0 4.5 1M18 8c2 0 3.5-1.2 4-3-1.8-.4-3.4 0-4.5 1" /><path d="M7 7.5C7 6 9 5 12 5s5 1 5 2.5V14a5 5 0 0 1-10 0z" /><ellipse cx="12" cy="16.5" rx="3.2" ry="2.2" /><path d="M10.8 16.5h.01M13.2 16.5h.01" /><path d="M9.5 10h.01M14.5 10h.01" /></>,
+  check: <><rect x="3.5" y="3.5" width="17" height="17" rx="4" /><path d="m8 12 3 3 5-6" /></>,
+  db: <><ellipse cx="12" cy="6" rx="7.5" ry="3" /><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6" /><path d="M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6" /></>,
+  bell: <><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></>,
+  group: <><circle cx="9" cy="8.5" r="3" /><circle cx="17" cy="9.5" r="2.4" /><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M15 14.2c2.6-.2 4.8 1.3 5.5 4.3" /></>,
+  chevron: <path d="m9 5 7 7-7 7" />,
+  back: <path d="m15 5-7 7 7 7" />,
+  ok: <><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.7 2.7L16 9.5" /></>,
+  leaf: <><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z" /><path d="M5 19 13 11" /></>,
+};
+export function Icon({ name, size = 22 }: { name: keyof typeof ICONS | string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {ICONS[name]}
+    </svg>
+  );
+}

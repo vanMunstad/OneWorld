@@ -106,3 +106,18 @@ Bij het maken van het demofilmpje (`demo-video/`) is de route met de ogen van de
 
 Na deze wijzigingen: testsuite **37 geslaagd** (`test_full_route_task_confirm_outcome_persists` uitgebreid), typecontrole
 en build geslaagd, opname zonder consolefouten.
+
+## 6. Aanvulling 9 december 2026 — nieuwe vormgeving
+
+Vormgeving vernieuwd (lettertype Plus Jakarta Sans lokaal meegeleverd, geen externe lettertypedienst; automatische
+donkere modus; navigatie met iconen; dagstart met begroeting en vier kerncijfers; koeienlijst met nummerlabels;
+dossierkop met lactatiedagen en verandering melk/herkauwen). Bij het nakijken gevonden en opgelost:
+
+| Bevinding | Verbetering |
+|---|---|
+| Het dossier toonde alleen vensters van de nieuwste analysedatum over alle meetgrootheden heen. Herkauwen loopt een dag achter, dus het herkauwvenster ontbrak | Nieuwste venster **per meetgrootheid**; test `test_dossier_shows_latest_window_per_metric` |
+| Afkalfdatum als `2026-03-03` in de lactatietekst | `03-03-2026` |
+| Pagina *Gegevensbronnen* breder dan het telefoonscherm (adaptertabel) | Koppelingen als inklapbare lijst; technische graafdetails ingeklapt |
+
+Na deze wijzigingen: testsuite **38 geslaagd**, build geslaagd, schermen in licht en donker zonder consolefouten,
+demofilmpje opnieuw opgenomen.

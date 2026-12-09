@@ -48,30 +48,47 @@ export function Sources({ ctx }: { ctx: Ctx }) {
           )}
         </Card>
       )}
-      <Card title="Verwerking en kennisgraaf">
-        <p>{d.graph.text} {d.graph.snapshot && <>Snapshot v{d.graph.snapshot.version} · {d.graph.snapshot.triple_count} triples · checkpoint opdracht {d.graph.snapshot.checkpoint_job_id} · SHACL {d.graph.snapshot.shacl_conforms ? "geldig" : "FOUTEN"} · gemaakt {fmtDateTime(d.graph.snapshot.created_at)}</>}</p>
+      <Card title="Verwerking">
+        <p style={{ margin: "0 0 4px" }}>{d.graph.pending_jobs > 0 ? `⏳ ${d.graph.text}` : "✔ Alles is verwerkt; conclusies zijn bijgewerkt."}</p>
         {d.graph.pending_jobs > 0 && <p className="warnline">{d.graph.pending_jobs} opdracht(en) wachten: afhankelijke conclusies worden uitgesteld.</p>}
+        {d.graph.snapshot && (
+          <details>
+            <summary>Technische details kennisgraaf</summary>
+            <p className="meta">Snapshot v{d.graph.snapshot.version} · {d.graph.snapshot.triple_count} triples · checkpoint opdracht {d.graph.snapshot.checkpoint_job_id} · SHACL {d.graph.snapshot.shacl_conforms ? "geldig" : "FOUTEN"} · gemaakt {fmtDateTime(d.graph.snapshot.created_at)}</p>
+          </details>
+        )}
       </Card>
-      <h3 className="section">Bronnen</h3>
+      <h3 className="section">Bronnen <span className="count">{d.sources.length}</span></h3>
       {d.sources.map((s: Json) => (
         <Card key={s.id} title={s.name}>
-          <p className="meta">Status: <span className={`chip st-${s.state.replace(/ /g, "-")}`}>{s.state}</span> · ondersteuning: {d.support_levels[s.support_status]}</p>
-          <p className="meta">Laatste succesvolle import {fmtDateTime(s.last_success)} · nieuwste gegevens {fmtDateTime(s.newest_data)}
-            {s.lag_hours != null && ` · achterstand ${s.lag_hours} u (verwacht ≤ ${s.expected_freshness_hours ?? "?"} u)`} · open quarantaine {s.open_quarantine}</p>
+          <div className="chips"><span className={`chip st-${s.state.replace(/ /g, "-")}`}>{s.state}</span><span className="status">{d.support_levels[s.support_status]}</span></div>
+          <p className="meta" style={{ margin: 0 }}>Laatste import {fmtDateTime(s.last_success)} · nieuwste gegevens {fmtDateTime(s.newest_data)}
+            {s.lag_hours != null && ` · achterstand ${s.lag_hours} u (verwacht ≤ ${s.expected_freshness_hours ?? "?"} u)`}
+            {s.open_quarantine > 0 && ` · ${s.open_quarantine} regel(s) in quarantaine`}</p>
         </Card>
       ))}
-      <h3 className="section">Gegevensproblemen</h3>
-      <ul className="list">{d.issues.map((i: Json) => <li key={i.id} className="warnline">⚠ {i.title}<div className="meta">{i.status} · {fmtDateTime(i.created_at)}</div></li>)}</ul>
-      <h3 className="section">Imports</h3>
-      <ul className="list">{d.imports.map((r: Json) => (
-        <li key={r.id}><a href={`#/import/${r.id}`}>{r.filename}</a><div className="meta">{r.status} · {r.source_name} · {fmtDateTime(r.started_at)}</div>
-          <div className="meta">{(r.samenvatting ?? [])[1]}</div></li>))}</ul>
-      <h3 className="section">Adapters en ondersteuningsstatus</h3>
-      <table className="small">
-        <thead><tr><th>Adapter</th><th>Status</th><th>Routes (te verifiëren)</th></tr></thead>
-        <tbody>{d.adapters.map((a: Json) => (
-          <tr key={a.adapter_id}><td>{a.name}</td><td>{a.support_status}</td><td>{a.access_routes.join("; ")}<div className="meta">{a.notes}</div></td></tr>))}</tbody>
-      </table>
+      <h3 className="section">Gegevensproblemen <span className="count">{d.issues.length}</span></h3>
+      {d.issues.length === 0 ? <p className="empty">Geen open gegevensproblemen.</p> : (
+        <ul className="list">{d.issues.map((i: Json) => <li key={i.id} className="warnline">⚠ {i.title}<div className="meta">{i.status} · {fmtDateTime(i.created_at)}</div></li>)}</ul>
+      )}
+      <h3 className="section">Ingelezen bestanden <span className="count">{d.imports.length}</span></h3>
+      <div className="listcard">
+        <ul className="list">{d.imports.map((r: Json) => (
+          <li key={r.id}><a href={`#/import/${r.id}`}>{r.filename}</a><div className="meta">{r.source_name} · {fmtDateTime(r.started_at)}</div>
+            <div className="meta">{(r.samenvatting ?? [])[1]}</div></li>))}</ul>
+      </div>
+      <h3 className="section">Koppelingen met leveranciers</h3>
+      <p className="meta" style={{ margin: "0 2px 8px" }}>Nog geen enkele koppeling werkt met echte gegevens. Per leverancier staat wat nog uitgezocht moet worden.</p>
+      <div className="listcard">
+        <ul className="list">{d.adapters.map((a: Json) => (
+          <li key={a.adapter_id}>
+            <details style={{ border: 0, padding: 0, margin: 0 }}>
+              <summary>{a.name} <span className="status">{a.support_status}</span></summary>
+              <p className="meta">{a.access_routes.join("; ")}</p>
+              <p className="meta">{a.notes}</p>
+            </details>
+          </li>))}</ul>
+      </div>
     </div>
   );
 }
@@ -90,8 +107,8 @@ export function ImportDetail({ id }: { id: string }) {
       {rep.correcties?.length > 0 && <Card title="Correcties (oude waarden bewaard)"><ul className="meta">{rep.correcties.map((c: string) => <li key={c}>{c}</li>)}</ul></Card>}
       <Card title={`Quarantaine (${r.quarantine.length})`}>
         {r.quarantine.length === 0 ? <p className="muted">Geen regels in quarantaine.</p> : (
-          <table className="small"><thead><tr><th>Regel</th><th>Reden</th><th>Inhoud</th></tr></thead>
-            <tbody>{r.quarantine.map((q: Json) => <tr key={q.row_number}><td>{q.row_number}</td><td>{q.reason}</td><td className="mono">{Object.values(q.raw).join(" ; ")}</td></tr>)}</tbody></table>
+          <div style={{ overflowX: "auto" }}><table className="small"><thead><tr><th>Regel</th><th>Reden</th><th>Inhoud</th></tr></thead>
+            <tbody>{r.quarantine.map((q: Json) => <tr key={q.row_number}><td>{q.row_number}</td><td>{q.reason}</td><td className="mono">{Object.values(q.raw).join(" ; ")}</td></tr>)}</tbody></table></div>
         )}
         <p className="meta">Regels in quarantaine zijn niet aan een dier gekoppeld. Er wordt geen dier geraden.</p>
       </Card>
