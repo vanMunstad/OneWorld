@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, getToken, setToken, TOKENS, type Json } from "./api";
+import { api, getToken, OFFLINE, setToken, TOKENS, type Json } from "./api";
+import { resetOffline } from "./offline";
 import { Today } from "./screens/Today";
 import { Animals, AnimalDetail } from "./screens/Animals";
 import { SignalDetail } from "./screens/Signal";
@@ -46,7 +47,7 @@ export default function App() {
   const ctx: Ctx = { me, refresh: load };
 
   let screen;
-  if (!me) screen = <p className="muted">{err ? `Fout: ${err}` : "Laden…"}</p>;
+  if (!me) screen = <p className="muted">{err ? `Fout: ${err}` : OFFLINE ? "Demo laden…" : "Laden…"}</p>;
   else if (route === "koeien") screen = <Animals />;
   else if (route === "koe") screen = <AnimalDetail id={id} ctx={ctx} />;
   else if (route === "signaal") screen = <SignalDetail id={id} ctx={ctx} />;
@@ -91,7 +92,7 @@ export default function App() {
               window.location.hash = "#/vandaag";
             }}
           >
-            {TOKENS.map((t) => (
+            {TOKENS.filter((t) => !OFFLINE || t.token === "demo-eigenaar").map((t) => (
               <option key={t.token} value={t.token}>
                 {t.label}
               </option>
@@ -101,10 +102,16 @@ export default function App() {
       </header>
       {me && (
         <div className="demo-strip" title="Alle dieren, aantallen en gebeurtenissen zijn verzonnen">
-          <span>Synthetische demo — verzonnen gegevens</span>
+          <span>{OFFLINE ? "Mobiele demo — verzonnen gegevens, opgenomen antwoorden" : "Synthetische demo — verzonnen gegevens"}</span>
           <span>
             demoklok {new Date(me.now).toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
             {" · "}taalmodel {me.llm === "off" ? "uit" : me.llm}
+            {OFFLINE && (
+              <>
+                {" · "}
+                <button className="link" style={{ color: "inherit", margin: 0 }} onClick={() => { resetOffline(); window.location.hash = "#/vandaag"; window.location.reload(); }}>opnieuw beginnen</button>
+              </>
+            )}
           </span>
         </div>
       )}

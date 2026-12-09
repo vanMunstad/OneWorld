@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, fmtDateTime, type Json } from "../api";
+import { api, fmtDateTime, OFFLINE, type Json } from "../api";
 import { Card, ErrorBox } from "../components";
 import type { Ctx } from "../App";
 
@@ -15,11 +15,11 @@ export function Sources({ ctx }: { ctx: Ctx }) {
   useEffect(() => { load(); const t = setInterval(load, 4000); return () => clearInterval(t); }, []);
   if (!d) return <><ErrorBox error={err} /><p className="muted">Laden…</p></>;
 
-  const upload = async () => {
-    if (!file) return;
+  const upload = async (f: File | null = file) => {
+    if (!f) return;
     setBusy(true); setErr(null); setResult(null);
     const fd = new FormData();
-    fd.append("file", file);
+    fd.append("file", f);
     if (profile) fd.append("profile_id", profile);
     try { setResult(await api("/imports", { form: fd })); load(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
@@ -31,11 +31,22 @@ export function Sources({ ctx }: { ctx: Ctx }) {
       {isOwner && (
         <Card title="Bestand importeren (CSV of Excel)">
           <div className="form">
-            <input type="file" accept=".csv,.txt,.xlsx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-            <label>Mappingprofiel <select value={profile} onChange={(e) => setProfile(e.target.value)}>
+            {OFFLINE ? (
+              <>
+                <p className="meta" style={{ margin: 0 }}>In de mobiele demo kiest u een van de twee demobestanden:</p>
+                {["05_melkingen.csv", "09_melkingen_aanvulling.csv"].map((n) => (
+                  <button key={n} className="secondary" disabled={busy} onClick={() => upload(new File([""], n, { type: "text/csv" }))}>
+                    {busy ? "Bezig…" : `Lees ${n} in`}
+                  </button>
+                ))}
+              </>
+            ) : (
+              <input type="file" accept=".csv,.txt,.xlsx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            )}
+            {!OFFLINE && <label>Mappingprofiel <select value={profile} onChange={(e) => setProfile(e.target.value)}>
               <option value="">automatisch herkennen op kolommen</option>
-              {d.profiles.map((p: Json) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
-            <button disabled={!file || busy} onClick={upload}>{busy ? "Bezig…" : "Importeren"}</button>
+              {d.profiles.map((p: Json) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>}
+            {!OFFLINE && <button disabled={!file || busy} onClick={() => upload()}>{busy ? "Bezig…" : "Importeren"}</button>}
           </div>
           <ErrorBox error={err} />
           {result && (

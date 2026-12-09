@@ -19,3 +19,11 @@ ffmpeg -i demo-video/opname/*.webm -c:v libx264 -pix_fmt yuv420p -crf 22 -preset
 De demo moet vers zijn: het script leest de melkexport zelf in en maakt een taak aan.
 Opnemen in een headless browser toont het datumveld in Amerikaanse notatie (mm/dd/jjjj); op een Nederlandse telefoon
 staat daar dd-mm-jjjj.
+
+## Mobiele demo zonder server
+
+`npm run build:mobiel` (in `frontend/`) bouwt de app met `VITE_OFFLINE=1`: in plaats van de server speelt de app
+opgenomen antwoorden af. Opnemen: `cd backend && PYTHONPATH=. ../.venv/bin/python ../scripts/offline_snapshot.py
+../frontend/dist-mobiel/offline-data.json` (gebruikt de testdatabase). Alleen de demoroute werkt: de twee demobestanden
+inlezen, een taak voor het Noord-signaal maken, bevestigen en afronden (met eigen uitkomsttekst). Notities, intrekken,
+afwijzen, historische weergave en downloaden geven een duidelijke melding.

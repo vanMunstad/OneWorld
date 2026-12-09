@@ -1,4 +1,8 @@
 // Kleine API-client. Demo-inlog via header X-Gebruiker (token in localStorage).
+import { offlineApi } from "./offline";
+
+/** Mobiele offline-demo (build met VITE_OFFLINE=1): opgenomen antwoorden in plaats van de server. */
+export const OFFLINE = import.meta.env.VITE_OFFLINE === "1";
 export const TOKENS = [
   { token: "demo-eigenaar", label: "Eigenaar" },
   { token: "demo-medewerker", label: "Medewerker" },
@@ -7,10 +11,11 @@ export const TOKENS = [
 ];
 
 export function getToken(): string {
-  return localStorage.getItem("nb-token") || "demo-eigenaar";
+  if (OFFLINE) return "demo-eigenaar";
+  try { return localStorage.getItem("nb-token") || "demo-eigenaar"; } catch { return "demo-eigenaar"; }
 }
 export function setToken(t: string) {
-  localStorage.setItem("nb-token", t);
+  try { localStorage.setItem("nb-token", t); } catch { /* geen opslag */ }
 }
 
 export class ApiError extends Error {
@@ -25,6 +30,7 @@ export class ApiError extends Error {
 export type Json = any;
 
 export async function api(path: string, opts: { method?: string; body?: unknown; form?: FormData } = {}): Promise<Json> {
+  if (OFFLINE) return offlineApi(path, opts);
   const headers: Record<string, string> = { "X-Gebruiker": getToken() };
   let body: BodyInit | undefined;
   if (opts.form) body = opts.form;

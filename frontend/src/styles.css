@@ -214,3 +214,4 @@ input[type=file]::file-selector-button { font: inherit; font-weight: 700; border
   background: var(--brand-2); color: #fff; cursor: pointer; }
 summary .status { margin-left: 6px; }
 main { overflow-x: clip; }
+header.top { padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
