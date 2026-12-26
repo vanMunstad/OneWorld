@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import config, db, jobs, llm, timeutil
+from .analysis import energy
 from .analysis.signals import inspect_signal, retract_signal
 from .graph import queries
 from .graph.projection import load_snapshot
@@ -365,6 +366,32 @@ async def upload(user: OwnerDep, file: UploadFile = File(...), profile_id: str |
     except ImportRejected as e:
         raise HTTPException(400, str(e))
     return res
+
+
+# ------------------------------------------------------------------ energie (alleen advies; er is geen schakelroute)
+
+def _buffer(buffer: int) -> int:
+    if buffer not in energy.BUFFERS:
+        raise HTTPException(400, f"Kies een buffer van {', '.join(map(str, energy.BUFFERS))} kWh")
+    return buffer
+
+
+@app.get("/api/energie")
+def energy_overview(user: UserDep, buffer: int = 40):
+    with db.connect() as conn:
+        r = energy.overview(conn, user.farm_id, _buffer(buffer))
+    if r is None:
+        raise HTTPException(404, "Nog geen energiegegevens ingelezen")
+    return r
+
+
+@app.get("/api/energie/dag")
+def energy_day(user: UserDep, dag: date, buffer: int = 40):
+    with db.connect() as conn:
+        r = energy.day_detail(conn, user.farm_id, dag, _buffer(buffer))
+    if r is None:
+        raise HTTPException(404, "Van deze dag zijn geen energiegegevens")
+    return r
 
 
 # ------------------------------------------------------------------ kennis en vragen

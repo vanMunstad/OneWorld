@@ -133,6 +133,7 @@ const ICONS: Record<string, ReactNode> = {
   chevron: <path d="m9 5 7 7-7 7" />,
   back: <path d="m15 5-7 7 7 7" />,
   ok: <><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.7 2.7L16 9.5" /></>,
+  bolt: <path d="M13 2 5 13.5h6L10 22l9-12h-6.5z" />,
   leaf: <><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z" /><path d="M5 19 13 11" /></>,
 };
 export function Icon({ name, size = 22 }: { name: keyof typeof ICONS | string; size?: number }) {

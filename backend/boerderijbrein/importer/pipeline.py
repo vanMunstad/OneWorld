@@ -437,7 +437,43 @@ def h_daily(ctx: Ctx, row: dict, w: ObsWriter) -> str:
     return w.add(aid, metric, value, unit, row[col], unit, timeutil.day_start_utc(day), None, dev, rid)
 
 
-HANDLERS = {"animal": h_animal, "membership": h_membership, "ration_offer": h_ration, "farm_event": h_event,
+def h_energy(ctx: Ctx, row: dict) -> str:
+    ts, offset = _ts_offset(row["uur_start"], ctx)
+    if ts.minute or ts.second:
+        raise RowError("uur_start is geen heel uur")
+    vals = [_number(row[c], c) for c in ("zon_kwh", "koeling_kwh", "overig_kwh")]
+    temp = None
+    if row.get("tanktemp_c"):
+        try:
+            temp = float(row["tanktemp_c"].replace(",", "."))
+        except ValueError:
+            raise RowError(f"tanktemp_c '{row['tanktemp_c']}' is geen getal")
+    rid = row["meting_id"]
+    if not rid:
+        raise RowError("meting_id ontbreekt")
+    h = _hash(ts.isoformat(), *vals, temp)
+    if _check_in_file(ctx, rid, h):
+        return "dubbel"
+    c, key = ctx.conn, (ctx.farm_id, ctx.source_id, rid)
+    cur = c.execute("SELECT id, content_hash FROM energy_hour WHERE farm_id=%s AND source_id=%s AND source_record_id=%s AND superseded_at IS NULL", key).fetchone()
+    if cur and cur["content_hash"] == h:
+        return "dubbel"
+    clash = c.execute("SELECT source_record_id FROM energy_hour WHERE farm_id=%s AND hour_start=%s AND superseded_at IS NULL AND id<>%s",
+                      (ctx.farm_id, ts, cur["id"] if cur else 0)).fetchone()
+    if clash:
+        raise RowError(f"voor dit uur bestaat al meting {clash['source_record_id']}")
+    if cur:
+        c.execute("UPDATE energy_hour SET superseded_at=%s WHERE id=%s", (ctx.received_at, cur["id"]))
+        ctx.corrections.append(f"{rid}: uurwaarden gecorrigeerd (oude waarden bewaard)")
+    bd = timeutil.business_date(ts)
+    ctx.dates.append(bd)
+    c.execute("""INSERT INTO energy_hour (farm_id, hour_start, observed_offset, business_date, solar_kwh, cooling_kwh, other_kwh, tank_temp_c,
+                 source_id, delivery_id, source_record_id, content_hash, recorded_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+              (ctx.farm_id, ts, offset, bd, *vals, temp, ctx.source_id, ctx.delivery_id, rid, h, ctx.received_at))
+    return "correctie" if cur else "nieuw"
+
+
+HANDLERS = {"energy_hour": h_energy, "animal": h_animal, "membership": h_membership, "ration_offer": h_ration, "farm_event": h_event,
             "observation": h_milking, "daily_observation": h_daily}
 
 
@@ -546,5 +582,6 @@ def import_file(conn, farm_id: int, filename: str, content: bytes, profile_id: s
                       f"{filename}: nagekomen gegevens voor {', '.join(date.fromisoformat(d).strftime('%d-%m-%Y') for d in days)} "
                       "(die dag(en) leken eerder compleet; conclusies worden opnieuw berekend)",
                       json.dumps({"dagen": ctx.late_dates, "levering": delivery["id"]}), now))
-    jobs.enqueue(conn, farm_id, "recompute", {"reason": f"import {run['id']}", "delivery_id": delivery["id"]})
+    if profile["entity"] != "energy_hour":   # energie wordt bij opvragen berekend; geen dierregels of graaf geraakt
+        jobs.enqueue(conn, farm_id, "recompute", {"reason": f"import {run['id']}", "delivery_id": delivery["id"]})
     return {"import_run_id": run["id"], "status": "verwerkt", "report": report}

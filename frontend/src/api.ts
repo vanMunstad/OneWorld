@@ -54,7 +54,7 @@ export async function api(path: string, opts: { method?: string; body?: unknown;
 }
 
 // Leesbare namen voor interne codes (alleen weergave).
-export const SOURCE_LABEL: Record<string, string> = { MGMT: "Management", MELK: "Melk", SENS: "Sensoren", VOER: "Voer", LOKAAL: "App" };
+export const SOURCE_LABEL: Record<string, string> = { MGMT: "Management", MELK: "Melk", SENS: "Sensoren", VOER: "Voer", ENERGIE: "Energie", LOKAAL: "App" };
 export const RULE_LABEL: Record<string, string> = { groepsafwijking: "groepsafwijking", melk_en_herkauwen: "melk én herkauwen" };
 export const METRIC_LABEL: Record<string, string> = { melk_massa_kg: "Melk", herkauwen_min_dag: "Herkauwen", melk_volume_l: "Melkvolume" };
 export function fmtNum(v: unknown, digits = 1): string {

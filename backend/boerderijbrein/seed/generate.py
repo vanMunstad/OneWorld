@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 from openpyxl import Workbook
 
+from . import energy
 from . import scenario as S
 
 TZ = ZoneInfo("Europe/Amsterdam")
@@ -206,6 +207,10 @@ def generate(out: Path) -> dict[str, Path]:
             extra.append(fixed)
     files["09"] = out / "09_melkingen_aanvulling.csv"
     _write_csv(files["09"], ["melking_id", "diernr", "tijdstip", "melk", "eenheid", "melkplaats"], supplement + extra)
+
+    # 10 energie-uurwaarden (zon op het dak, melkkoeling, overig verbruik)
+    files["10"] = out / "10_energie.csv"
+    _write_csv(files["10"], energy.HEADER, energy.rows())
 
     (out / "LEESMIJ.txt").write_text(
         "SYNTHETISCHE DEMONSTRATIEGEGEVENS — geen echte dieren, bedrijven of leveranciersexports.\n"

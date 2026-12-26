@@ -6,6 +6,7 @@ import { Animals, AnimalDetail } from "./screens/Animals";
 import { SignalDetail } from "./screens/Signal";
 import { Tasks, TaskDetail } from "./screens/Tasks";
 import { Sources, ImportDetail } from "./screens/Sources";
+import { Energy } from "./screens/Energy";
 import { Questions } from "./screens/Questions";
 import { Icon } from "./components";
 
@@ -53,6 +54,7 @@ export default function App() {
   else if (route === "signaal") screen = <SignalDetail id={id} ctx={ctx} />;
   else if (route === "taken") screen = <Tasks />;
   else if (route === "taak") screen = <TaskDetail id={id} ctx={ctx} />;
+  else if (route === "energie") screen = <Energy />;
   else if (route === "bronnen") screen = <Sources ctx={ctx} />;
   else if (route === "import") screen = <ImportDetail id={id} />;
   else if (route === "vragen") screen = <Questions />;
@@ -120,6 +122,7 @@ export default function App() {
         {tab("vandaag", "Vandaag", "sun", ["signaal", "vragen"], urgent)}
         {tab("koeien", "Koeien", "cow", ["koe"])}
         {tab("taken", "Taken", "check", ["taak"])}
+        {tab("energie", "Energie", "bolt")}
         {tab("bronnen", "Bronnen", "db", ["import"])}
       </nav>
     </div>

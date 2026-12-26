@@ -26,6 +26,9 @@ def source_health(conn, farm_id: int, now) -> list[dict]:
         if newest is None:
             newest = conn.execute("SELECT max(recorded_at) AS t FROM farm_event WHERE farm_id=%s AND source_id=%s",
                                   (farm_id, s["id"])).fetchone()["t"]
+        if s["code"] == "ENERGIE":
+            newest = conn.execute("SELECT max(hour_start) AS t FROM energy_hour WHERE farm_id=%s AND source_id=%s AND superseded_at IS NULL",
+                                  (farm_id, s["id"])).fetchone()["t"]
         lag_h = round((now - newest).total_seconds() / 3600, 1) if newest else None
         if s["code"] == "LOKAAL":
             state = "in gebruik"

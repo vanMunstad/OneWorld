@@ -6,6 +6,7 @@ SOURCES = [
     ("MELK", "Melksysteem — gesimuleerde export", "generic_tabular", "gesimuleerd", 24),
     ("SENS", "Herkauwsensoren — gesimuleerde export (dagsamenvattingen)", "generic_tabular", "gesimuleerd", 48),
     ("VOER", "Voerregistratie — gesimuleerde export", "generic_tabular", "gesimuleerd", 24 * 7),
+    ("ENERGIE", "Energiemeters stal — gesimuleerde export (zon, melkkoeling, overig)", "generic_tabular", "gesimuleerd", 48),
     ("LOKAAL", "Invoer in deze app (notities, taken, uitkomsten)", "local_input", "gesimuleerd", None),
 ]
 

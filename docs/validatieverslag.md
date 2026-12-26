@@ -121,3 +121,17 @@ dossierkop met lactatiedagen en verandering melk/herkauwen). Bij het nakijken ge
 
 Na deze wijzigingen: testsuite **38 geslaagd**, build geslaagd, schermen in licht en donker zonder consolefouten,
 demofilmpje opnieuw opgenomen.
+
+## 7. Aanvulling 26 december 2026 — zonnestroom en melkkoeling
+
+| Controle | Resultaat |
+|---|---|
+| Volledige testsuite, in drie delen op aparte testdatabases | **45 geslaagd**, 0 mislukt (7 nieuw in `test_energy.py`) |
+| Met de hand nagerekend voorbeeld, sluitende energiebalans per uur, melk altijd volledig gekoeld, laden nooit met netstroom | Geslaagd, als tests voor alle drie buffergroottes |
+| Dag van 25 uur (wintertijd) en dag met ontbrekende uren | Geslaagd; een onvolledige dag krijgt geen uitkomst |
+| Bestaande demobestanden 01 t/m 09 | Byte-identiek gebleven |
+| Scherm *Energie* op telefoonformaat (390 en 320 px), licht en donker, mobiele demo | Geen consolefouten, geen horizontale overloop |
+
+Niet gecontroleerd: het model tegen een echte ijsbuffer, echte zonopbrengst, echte tarieven. De kengetallen 14 en
+20 kWh per 1.000 kg/liter komen uit zoekresultaten over documenten van RVO en de provincie Limburg (België); de documenten zelf
+waren vanuit deze omgeving niet te openen. De wettelijke temperatuureisen zijn om dezelfde reden niet in de app opgenomen.

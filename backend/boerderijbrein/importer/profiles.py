@@ -59,6 +59,13 @@ PROFILES: dict[str, dict] = {
         "optional": ["geregistreerd_op"], "record_id": "gebeurtenis_id",
         "icar": "icarReproParturitionEventResource (te toetsen)",
     },
+    "energie_uur_v1": {
+        "label": "Energie per uur (zon, melkkoeling, overig verbruik, tanktemperatuur)",
+        "source_code": "ENERGIE", "entity": "energy_hour",
+        "required": ["meting_id", "uur_start", "zon_kwh", "koeling_kwh", "overig_kwh"],
+        "optional": ["tanktemp_c"], "record_id": "meting_id", "assume_tz": "Europe/Amsterdam",
+        "icar": "Geen: energie valt buiten het geverifieerde deel van ICAR ADE",
+    },
 }
 
 # Profielen die dezelfde kolommen hebben worden op bestandsnaam onderscheiden.

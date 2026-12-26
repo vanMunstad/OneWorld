@@ -13,7 +13,7 @@ DEMO_DIR = config.ROOT / "data" / "demo"
 DEMO_FARM = ("NELIS-DEMO", "Melkveebedrijf Nelis — DEMO met synthetische gegevens")
 OTHER_FARM = ("ANDER-DEMO", "Ander bedrijf — DEMO (voor isolatietests)")
 # Melkingen (05) en de aanvulling (09) importeert de gebruiker zelf in de demoroute.
-DEFAULT_FILES = ["01", "02", "03", "04", "06", "07", "08"]
+DEFAULT_FILES = ["01", "02", "03", "04", "06", "07", "08", "10"]
 
 PROTOCOLS = [
     ("CTRL-RANTSOEN", "Controle na rantsoenwijziging", "werkinstructie", "1", "Eigenaar (demo)", "Eigenaar (demo)",

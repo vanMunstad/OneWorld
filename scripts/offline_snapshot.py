@@ -47,11 +47,27 @@ def get(c, path):
     return keep({"status": r.status_code, "body": r.json() if r.headers.get("content-type", "").startswith("application/json") else r.text})
 
 
+_energy: dict[str, str] = {}
+
+
+def energy_paths(c) -> dict[str, str]:
+    """Energie verandert niet binnen de demoroute: één keer opnemen, in elke toestand gebruiken."""
+    if not _energy:
+        base = c.get("/api/energie", headers=H).json()
+        for b in base["buffers"]:
+            _energy[f"GET /energie?buffer={b}"] = get(c, f"/energie?buffer={b}")
+            for d in base["days"]:
+                p = f"/energie/dag?dag={d['date']}&buffer={b}"
+                _energy["GET " + p] = get(c, p)
+    return _energy
+
+
 def capture(c, key):
     worker.run_until_idle()
     m: dict[str, str] = {}
     for p in ["/me", "/today", "/sources", "/tasks?alle=false", "/tasks?alle=true", "/animals?q=", "/questions"]:
         m["GET " + p] = get(c, p)
+    m.update(energy_paths(c))
     for a in c.get("/api/animals?q=", headers=H).json():
         m[f"GET /animals/{a['id']}"] = get(c, f"/animals/{a['id']}")
     sig_ids = set()

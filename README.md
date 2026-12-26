@@ -20,6 +20,7 @@ en **onderzoek naar gezamenlijke groepssignalen**, met herleidbaar bewijs.
 | Kleine RDF-ontologie, SHACL, graafprojectie als snapshot met checkpoint, SPARQL-sjablonen | **Werkt**, getest |
 | Groepssignaal via de kennisgraaf (12/40 tegenover 2/68, 12 uitgesloten) | **Werkt**, getest |
 | Tegenvoorbeeld onvolledige import: inspectie + automatische intrekking met historie | **Werkt**, getest |
+| Zonnestroom en melkkoeling: import van uurwaarden, berekening met ijsbuffer, scherm *Energie* | **Werkt** op verzonnen uurwaarden, getest. **Alleen advies**: geen koppeling met omvormer, tank of koelmachine |
 | Vandaag, Koeien (dossier), Taken, Gegevensbronnen, vaste vragen; mobiel, Nederlands | **Werkt**, met de browser doorlopen |
 | Taalmodel | **Optioneel en standaard uit.** Alleen bewijscontrole en een nepprovider in tests; geen echte provider gekoppeld |
 | Leveranciers-API's, JoinData | **Ontworpen**: niet gebouwd, toegang onbekend |
@@ -61,7 +62,7 @@ docker compose exec app python -m boerderijbrein.cli demo
 ## Demoroute
 
 `cli demo` laadt via de echte importcode: stallijst, groepen, rantsoenen, gebeurtenissen,
-herkauwen (Excel), sensorgebeurtenissen en een late correctie. De melkingen importeert u zelf:
+herkauwen (Excel), sensorgebeurtenissen, een late correctie en energie-uurwaarden. De melkingen importeert u zelf:
 
 1. **Gegevensbronnen** → kies `data/demo/05_melkingen.csv` → *Importeren*. Lees het
    importverslag: 4 regels in quarantaine (onbekend nummer, hergebruikt stalnummer 381 in de
@@ -82,6 +83,10 @@ Tegenvoorbeeld: open *Groepssignaal voergroep Midden* → *Controleer gegevens*:
 34 van 34 dieren een melking, allemaal van melkunit B. Importeer daarna
 `data/demo/09_melkingen_aanvulling.csv`. Het signaal wordt ingetrokken (historie blijft) en er
 verschijnt een gegevensprobleem. 50 regels in dat bestand waren al bekend en tellen als dubbel.
+
+Zon en koeling: open **Energie**, kies een buffergrootte en bekijk een dag. Uitleg en aannames staan in
+[`docs/energie.md`](docs/energie.md); het verhaal voor de demo in [`docs/demoscript.md`](docs/demoscript.md) en het
+plan in [`docs/projectplan.md`](docs/projectplan.md).
 
 Alles in één keer laden: `python -m boerderijbrein.cli demo --alles`.
 
