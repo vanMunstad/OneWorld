@@ -37,7 +37,7 @@ claimt die winst niet.
 
 ## Open punten
 
-- Welke systemen en abonnementen Nelis werkelijk heeft, en welke functies die al leveren (Lely Horizon / DeLaval Plus e.d.).
+- Nelis gebruikt de Lely-app. Welke machines, functies en koppelingen precies: na te gaan (zie [`lely-aanvulling.md`](lely-aanvulling.md)).
 - Gegevensrechten en toegangsroute per bron (API, JoinData, export).
 - Waar de pilot draait (lokale pc of Europese hosting), wie beheert en wie back-ups test.
 - SAREF4AGRI- en AGROVOC-termen: niet geverifieerd en niet opgenomen (bronnen onbereikbaar vanuit de ontwikkelomgeving).

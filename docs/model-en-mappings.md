@@ -75,7 +75,7 @@ onder *Gegevensbronnen*.
 | Adapter | Status | Wat bekend is |
 |---|---|---|
 | `generic_tabular` | **gesimuleerd** | CSV (`;` of `,`, UTF-8) en Excel .xlsx (eerste blad); idempotent op bestandshash en record-id; correcties via hetzelfde record-id met nieuwe inhoud; geen verwijderingen; quarantaine met reden; gezondheid via laatste import, nieuwste gegevens en achterstand |
-| `lely_horizon` | ontworpen | Te onderzoeken: officiële toegang, JoinData, export. Toegang onbekend |
+| `lely_horizon` | ontworpen | API-documentatie voor derden bestaat (`api-integration.lely.com`, niet ingezien); aanmelding, kosten en rechten onbekend |
 | `delaval_delpro` | ontworpen | Geen API of datadekking verondersteld |
 | `gea` | ontworpen | Per installatie vaststellen |
 | `nedap` | ontworpen | Integratie dekt mogelijk niet alle velden |

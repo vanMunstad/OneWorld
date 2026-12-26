@@ -45,6 +45,20 @@ Het verschil tussen kg en liter (circa 3%) is bij de 20 kWh niet omgerekend.
 Er wordt meer zon ingezet dan er netstroom wordt bespaard: ijs maken kost extra stroom en een buffer verliest koude.
 Deze getallen zeggen niets over het bedrijf van Nelis.
 
+## Met een melkrobot
+
+De demo gaat uit van twee melkbeurten per dag. Bij een robot komt de melk de hele dag binnen. Dezelfde verzonnen gegevens,
+met de koeling gelijk verdeeld over het etmaal (losse berekening met dezelfde `simulate`; nog niet in het scherm):
+
+| Buffer | Koeling op zon | Minder van het net |
+|---|---|---|
+| geen | 27% | – |
+| 20 kWh | 67% | 838 kWh |
+| 40 kWh | 81% | 1.476 kWh |
+| 60 kWh | 87% | 1.660 kWh |
+
+Een buffer voegt bij een robot dus minder toe, en boven 40 kWh nauwelijks nog iets.
+
 ## Eerst vergelijken: een voorkoeler
 
 Een voorkoeler laat leidingwater of bronwater de eerste warmte uit de melk halen en verlaagt zo het stroomverbruik voor
